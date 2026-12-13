@@ -15,9 +15,13 @@
 - Recent fights page, + KoS, accessible C_DeathRecap and C_DamageMeter. Name-only meter candidates must be manually verified. Full classic Combat Log unavailable to addon; no direct log context menu confirmed.
 - Local mock suite: 58/58 on Lua 5.4, rerun during handoff. This is not game verification.
 
+## Local 0.1.2-alpha changes (2026-12-13)
+- Reproduced an editor save overwriting a canonical entry when editing a legacy hyphenated entry with the same normalized name. The editor now saves to the original key, updates only editable fields and checks the active profile and original record before saving. See [Issue #1](https://github.com/iMagicKey/nemesis/issues/1).
+- Lua 5.4 mock suite passed 70 checks. Register the live client results in #1 and keep the targeting check in #2 open. The editor fix still needs in-game validation.
+
 ## Next live pass (critical)
-1. Install 0.1.1-alpha, back up NemesisDB, /console scriptErrors 1 and /reload.
-2. Manual add in RU/EN: name field readable, no square, drag dialog, Save adds full first+last name, edit existing, cancel/undo, persistence.
+1. Install 0.1.2-alpha, back up NemesisDB, /console scriptErrors 1 and /reload.
+2. Manual add in RU/EN: name field readable, no square, drag dialog, Save adds full first+last name, edit existing, cancel/undo, persistence. With a backed-up test profile containing both legacy and canonical keys, edit the legacy row and verify that the canonical row and both entries survive reload.
 3. Target row outside combat while valid accessible nameplate present. Test multiple names/surnames and recycled plate tokens; never target wrong unit. In combat action must be blocked and explained. Collect /kos debug + Lua errors if broken.
 4. Three marker presets, offset controls and fixed preview; live panel preview remains visible and exits cleanly.
 5. PvP fight and death, both with opponent leaving: check recent fights, candidate labeling, + KoS and duplicate suppression. No automatic additions. Record if API returns nothing.

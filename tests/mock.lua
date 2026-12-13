@@ -20,7 +20,7 @@ function F:SetText(s) self.value=s end; function F:GetText() return self.value o
 function F:SetAttribute(k,v) self.attrs[k]=v end; function F:GetRegions() return end; function F:GetChecked() return self.checked end; function F:SetChecked(v) self.checked=v end
 function F:SetPoint(...) self.point={...} end; function F:GetPoint() return table.unpack(self.point) end; function F:GetCenter() return 100,100 end; function F:GetFrameLevel() return 1 end
 function F:SetParent(p) self.parent=p end; function F:SetScrollChild(c) self.child=c end
-function CreateFrame(kind,name,parent,template) local f=setmetatable({scripts={},attrs={},shown=true,parent=parent},F); if template=='OptionsSliderTemplate' then f.Low=CreateFrame('FontString');f.High=CreateFrame('FontString');f.Text=CreateFrame('FontString') end; if name then _G[name]=f end; return f end
+function CreateFrame(kind,name,parent,template) local f=setmetatable({scripts={},attrs={},shown=true,parent=parent,kind=kind,children={}},F); if parent then table.insert(parent.children,f) end; if template=='OptionsSliderTemplate' then f.Low=CreateFrame('FontString');f.High=CreateFrame('FontString');f.Text=CreateFrame('FontString') end; if name then _G[name]=f end; return f end
 -- Missing frame fields should be nil, not mock methods.
 local original=F.__index; F.__index=function(self,k) if k=='content' or k=='icon' or k=='pager' or k=='point' or k=='value' or k=='checked' or k=='w' or k=='h' or k=='Low' or k=='High' or k=='Text' then return rawget(self,k) end; return original(self,k) end
 UIParent=CreateFrame('Frame'); Minimap=CreateFrame('Frame'); GameTooltip=CreateFrame('Frame'); DEFAULT_CHAT_FRAME=CreateFrame('Frame'); SlashCmdList={}; StaticPopupDialogs={}; YES='Yes'; NO='No'; ChatFontNormal={}; function StaticPopup_Show() end
@@ -49,4 +49,68 @@ N.edit('players'); local editor=N.editor; editor.nameInput:SetText('Manualtest S
 N.openMain('visual'); check(N.main.markerPreview:IsShown(),'fixed marker preview visible'); N.openMain('panel'); check(N.main.panelPreview:IsShown(),'panel live preview visible')
 C_DeathRecap={GetRecapEvents=function() return {{sourceGUID='Player-2',sourceName='Attacker',destGUID='Player-1',event='SPELL_DAMAGE',amount=10,timestamp=10},{sourceGUID='Creature-1',sourceName='Mob',destGUID='Player-1',event='SWING_DAMAGE',amount=10},{sourceGUID=secret,sourceName='Hidden',destGUID='Player-1',event='SPELL_DAMAGE',amount=10}} end}; N.readBattles(true); check(#N.p.battles==1 and N.p.battles[1].name=='Attacker' and N.p.battles[1].verified,'death recap only accessible player'); N.readBattles(true); check(#N.p.battles==1,'no duplicate recap rows'); combat=true; N.readBattles(true); combat=false
 plate('nameplate4',{name='Manualtest',realm='Surname'}); check(N.seen['manualtest surname']~=nil,'Forever surname matches manual full name'); plate('nameplate5',{name='Manualtest',realm='Other'}); check(N.seen['manualtest other']==nil,'different surname not matched'); check(N.playerKey('Manualtest-Surname')==N.playerKey('Manualtest Surname'),'legacy hyphen normalized')
+
+local legacy={name='Manualtest-Surname',note='legacy note',priority=3,added=42,sound=false}
+local current=N.p.players['manualtest surname']
+N.p.players['manualtest-surname']=legacy
+N.edit('players','manualtest-surname')
+editor=N.editor
+for _,child in ipairs(editor.children) do
+ if child.kind=='EditBox' and child:GetText()=='legacy note' then
+  child:SetText('updated legacy note')
+ elseif child.kind=='Button' and child.label:GetText()==N.L('off') then
+  child.scripts.OnClick(child)
+ end
+end
+editor.saveButton.scripts.OnClick(editor.saveButton)
+check(N.p.players['manualtest surname']==current and current.note=='' and current.priority==2,'legacy editor preserves canonical neighbor')
+check(N.p.players['manualtest-surname']==legacy and legacy.added==42 and not editor:IsShown(),'legacy editor saves original row')
+check(legacy.note=='updated legacy note' and legacy.sound==nil,'editing updates the note and restores inherited sound')
+
+N.edit('players','darkblade')
+editor=N.editor
+local darkblade=N.p.players.darkblade
+darkblade.last=12345
+darkblade.zone='New zone'
+editor.saveButton.scripts.OnClick(editor.saveButton)
+check(darkblade.last==12345 and darkblade.zone=='New zone','editing preserves encounter metadata updated while open')
+
+N.edit('players','darkblade')
+editor=N.editor
+N.remove('players','darkblade')
+editor.saveButton.scripts.OnClick(editor.saveButton)
+check(N.p.players.darkblade==nil and editor:IsShown(),'stale editor cannot recreate a removed row')
+N.restore()
+check(N.p.players.darkblade==darkblade,'undo restores row after a rejected stale save')
+
+N.s.language='en'
+N.edit('players')
+editor=N.editor
+editor.nameInput:SetText('Darkblade')
+editor.nameInput.scripts.OnEnterPressed(editor.nameInput)
+check(editor:IsShown() and N.p.players.darkblade==darkblade,'duplicate Enter keeps editor open')
+editor.nameInput:SetText('   ')
+editor.saveButton.scripts.OnClick(editor.saveButton)
+check(editor:IsShown(),'invalid input keeps editor open')
+editor.nameInput:SetText('English Surname')
+editor.nameInput.scripts.OnEnterPressed(editor.nameInput)
+check(N.p.players['english surname']~=nil and not editor:IsShown(),'English full name saved by Enter')
+
+N.s.language='ru'
+N.edit('players')
+editor=N.editor
+editor.nameInput:SetText('Ёж Тестовый')
+editor.saveButton.scripts.OnClick(editor.saveButton)
+check(N.p.players['ёж тестовый']~=nil and not editor:IsShown(),'Russian full name saved by button')
+
+N.edit('players')
+editor=N.editor
+editor.nameInput:SetText('Account Surname')
+N.s.scope='character'
+N.switchProfile()
+editor.saveButton.scripts.OnClick(editor.saveButton)
+check(N.p.players['account surname']==nil and editor:IsShown(),'editor cannot save into a different profile')
+N.s.scope='account'
+N.switchProfile()
+check(N.p.players['account surname']==nil,'blocked cross-profile save preserves original profile')
 print('TOTAL '..checks)

@@ -56,4 +56,16 @@ PASS no duplicate recap rows
 PASS Forever surname matches manual full name
 PASS different surname not matched
 PASS legacy hyphen normalized
-TOTAL 58
+PASS legacy editor preserves canonical neighbor
+PASS legacy editor saves original row
+PASS editing updates the note and restores inherited sound
+PASS editing preserves encounter metadata updated while open
+PASS stale editor cannot recreate a removed row
+PASS undo restores row after a rejected stale save
+PASS duplicate Enter keeps editor open
+PASS invalid input keeps editor open
+PASS English full name saved by Enter
+PASS Russian full name saved by button
+PASS editor cannot save into a different profile
+PASS blocked cross-profile save preserves original profile
+TOTAL 70

@@ -1,5 +1,5 @@
 NEMESIS — Personal PvP Assistant
-Версия 0.1.1-alpha | World of Warcraft: Forever 1.60.1 | Interface 16001
+Версия 0.1.2-alpha | World of Warcraft: Forever 1.60.1 | Interface 16001
 
 УСТАНОВКА
 1. Полностью закройте игру. Распакуйте ZIP в папку Interface/AddOns клиента Forever
@@ -62,7 +62,7 @@ NEMESIS — Personal PvP Assistant
 Профили аккаунта/персонажа независимы, переключение не объединяет базы.
 
 ОГРАНИЧЕНИЯ АЛЬФЫ
-- Тестирование выполнялось в Lua 5.4 с имитацией API, не в запущенной игре. 58 проверок для 0.1.1-alpha.
+- Тестирование выполнялось в Lua 5.4 с имитацией API, не в запущенной игре. 70 проверок для 0.1.2-alpha.
 - В реальном клиенте необходимо проверить загрузку, прорисовку, звуки, выбор цели,
   интеграцию меню портрета и совместимость с EllesmereUI/Details!.
 - Данные Secret Values игнорируются. Дальность, угол камеры и доступность имени определяет игра.
@@ -90,6 +90,11 @@ https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_Fr
 https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua
 https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes/notes
 https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1
+
+ИЗМЕНЕНИЯ 0.1.2-alpha
+- Редактор сохраняет изменения в выбранной записи, даже если в базе есть старый
+  ключ с дефисом и отдельная запись с тем же нормализованным именем.
+- Если запись удалена или сменился профиль, редактор попросит открыть карточку заново.
 
 ИЗМЕНЕНИЯ 0.1.1-alpha
 - Ручной ввод полного имени с фамилией; перенос прежних записей с дефисом.

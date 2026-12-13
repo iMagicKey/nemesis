@@ -97,13 +97,60 @@ local function records(f,kind)
 end
 function N.edit(kind,key,defaultName)
  if not N.main then return end; if N.editor then N.editor:Hide() end
- local old=key and N.p[kind][key]; local restoreMain=N.main:IsShown(); if restoreMain then N.main:Hide() end; local r=old and N.copy(old) or {name=defaultName or '',note='',priority=2}; local f=frame(UIParent,510,565); f:SetFrameStrata('DIALOG'); f:SetPoint('CENTER'); f:SetFrameStrata('FULLSCREEN_DIALOG'); f:EnableMouse(true); N.editor=f; local head=CreateFrame('Frame',nil,f); head:SetPoint('TOPLEFT'); head:SetPoint('TOPRIGHT'); head:SetHeight(48); drag(f,head); local heading=title(head,(old and L('edit') or L('add'))..' · '..L(kind),16,-13); heading:SetWidth(430); heading:SetWordWrap(false); f:SetScript('OnHide',function() if restoreMain then N.main:Show(); N.refreshMain() end end); local x=button(f,'×',28,25,function() f:Hide() end); x:SetPoint('TOPRIGHT',-9,-10)
+ local profile=N.p
+ local old=key and profile[kind][key]; local restoreMain=N.main:IsShown(); if restoreMain then N.main:Hide() end; local r=old and N.copy(old) or {name=defaultName or '',note='',priority=2}; local f=frame(UIParent,510,565); f:SetFrameStrata('DIALOG'); f:SetPoint('CENTER'); f:SetFrameStrata('FULLSCREEN_DIALOG'); f:EnableMouse(true); N.editor=f; local head=CreateFrame('Frame',nil,f); head:SetPoint('TOPLEFT'); head:SetPoint('TOPRIGHT'); head:SetHeight(48); drag(f,head); local heading=title(head,(old and L('edit') or L('add'))..' · '..L(kind),16,-13); heading:SetWidth(430); heading:SetWordWrap(false); f:SetScript('OnHide',function() if restoreMain then N.main:Show(); N.refreshMain() end end); local x=button(f,'×',28,25,function() f:Hide() end); x:SetPoint('TOPRIGHT',-9,-10)
  local nameLabel=text(f,kind=='players' and L('nameHint') or L('name'),12); nameLabel:SetPoint('TOPLEFT',12,-53); nameLabel:SetWidth(465); local name=input(f,460); name:SetPoint('TOPLEFT',12,-73); name:SetText(r.name or ''); if old then name:Disable() end
  line(f,L('note'),108); local note=input(f,460); note:SetPoint('TOPLEFT',12,-128); note:SetMaxLetters(300); note:SetText(r.note or '')
  line(f,L('priority'),165); local priority=input(f,80); priority:SetPoint('TOPLEFT',12,-185); priority:SetNumeric(true); priority:SetText(tostring(r.priority or 2)); priority:SetMaxLetters(1)
  local fields={{'perSound','sound'},{'perBanner','banner'},{'perFlash','flash'},{'perChat','chat'},{'perMark','markEnabled'}}; for i,a in ipairs(fields) do local k=a[2]; local y=224+(i-1)*32; local t=text(f,L(a[1]),12); t:SetPoint('TOPLEFT',12,-y-5); local b; local function label() return L(r[k]==nil and 'inherit' or r[k] and 'on' or 'off') end; b=at(f,label(),310,y,155,function() if r[k]==nil then r[k]=true elseif r[k] then r[k]=false else r[k]=nil end; b.label:SetText(label()) end) end
  local b; local function presetLabel() return L(r.preset or 'inherit') end; line(f,L('visual'),393); b=at(f,presetLabel(),310,388,155,function() local values={'inherit','icon','frame','both'}; local idx=1; for i,v in ipairs(values) do if v==(r.preset or 'inherit') then idx=i end end; local v=values[idx%#values+1]; r.preset=v~='inherit' and v or nil; b.label:SetText(presetLabel()) end)
- local sb,mb; sb=at(f,L(r.soundType or 'inherit'),310,425,155,function() local values={'inherit','alert','chime','drum'}; local idx=1; for i,v in ipairs(values) do if v==(r.soundType or 'inherit') then idx=i end end; local v=values[idx%#values+1]; r.soundType=v~='inherit' and v or nil; sb.label:SetText(L(v)) end); line(f,L('soundType'),431); mb=at(f,L(r.mark or 'inherit'),310,461,155,function() local values={'inherit','logo','skull'}; local idx=1; for i,v in ipairs(values) do if v==(r.mark or 'inherit') then idx=i end end; local v=values[idx%#values+1]; r.mark=v~='inherit' and v or nil; mb.label:SetText(L(v)) end); line(f,L('mark'),467); local err=text(f,'',12,red); err:SetPoint('TOPLEFT',12,-493); err:SetWidth(470); local function save() local n=name:GetText(); local nk=N.entryKey(kind,n); if not nk then err:SetText(L('invalid')); return end; if not old and N.p[kind][nk] then err:SetText(L('duplicate')); return end; local p=tonumber(priority:GetText()) or 2; r.priority=math.max(1,math.min(3,p)); r.note=note:GetText(); if N.add(kind,n,r,old~=nil) then if old then local saved=N.p[kind][N.entryKey(kind,n)]; for _,a in ipairs(fields) do saved[a[2]]=r[a[2]] end; saved.preset=r.preset; saved.soundType=r.soundType; saved.mark=r.mark; N.changed() end; f:Hide() else err:SetText(L('invalid')) end end; f.saveButton=at(f,L('save'),12,526,215,save); f.nameInput=name; name:SetScript('OnEnterPressed',save); at(f,L('cancel'),245,526,215,function() f:Hide() end); f:Show()
+ local sb,mb; sb=at(f,L(r.soundType or 'inherit'),310,425,155,function() local values={'inherit','alert','chime','drum'}; local idx=1; for i,v in ipairs(values) do if v==(r.soundType or 'inherit') then idx=i end end; local v=values[idx%#values+1]; r.soundType=v~='inherit' and v or nil; sb.label:SetText(L(v)) end); line(f,L('soundType'),431); mb=at(f,L(r.mark or 'inherit'),310,461,155,function() local values={'inherit','logo','skull'}; local idx=1; for i,v in ipairs(values) do if v==(r.mark or 'inherit') then idx=i end end; local v=values[idx%#values+1]; r.mark=v~='inherit' and v or nil; mb.label:SetText(L(v)) end); line(f,L('mark'),467)
+ local err=text(f,'',12,red); err:SetPoint('TOPLEFT',12,-493); err:SetWidth(470)
+ local function save()
+  if N.p~=profile or (old and profile[kind][key]~=old) then
+   err:SetText(L('editorStale'))
+   return
+  end
+  local p=tonumber(priority:GetText()) or 2
+  r.priority=math.max(1,math.min(3,p))
+  r.note=note:GetText()
+
+  if old then
+   -- Keep the original key, including legacy names that collide after normalization.
+   old.priority=r.priority
+   old.note=r.note
+   for _,field in ipairs(fields) do
+    local k=field[2]
+    old[k]=r[k]
+   end
+   old.preset=r.preset
+   old.soundType=r.soundType
+   old.mark=r.mark
+   N.msg(L('saved')..': '..(old.name or key))
+   N.changed()
+  else
+   local n=name:GetText()
+   local nk=N.entryKey(kind,n)
+   if not nk then
+    err:SetText(L('invalid'))
+    return
+   end
+   if profile[kind][nk] then
+    err:SetText(L('duplicate'))
+    return
+   end
+   if not N.add(kind,n,r) then
+    err:SetText(L('invalid'))
+    return
+   end
+  end
+  f:Hide()
+ end
+ f.saveButton=at(f,L('save'),12,526,215,save)
+ f.nameInput=name
+ name:SetScript('OnEnterPressed',save)
+ at(f,L('cancel'),245,526,215,function() f:Hide() end)
+ f:Show()
 end
 local function encode(s) return (tostring(s or ''):gsub('[^%w%-%._ ]',function(c) return string.format('%%%02X',string.byte(c)) end)) end
 local function decode(s) return (s:gsub('%%(%x%x)',function(x) return string.char(tonumber(x,16)) end)) end

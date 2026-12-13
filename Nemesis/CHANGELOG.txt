@@ -1,3 +1,8 @@
+0.1.2-alpha — KoS editor data preservation
+- Save edits to the selected record, preserving other entries when a legacy and a canonical name share the same normalized key.
+- Preserve encounter metadata updated while the editor is open. Show a localized message if a save refers to a removed or replaced record or a different profile.
+- Cover editing, inherited options, RU/EN names, duplicate and invalid input, and profile isolation in the mock suite.
+
 0.1.1-alpha — feedback-driven test build
 - Reworked manual entry editor: draggable header, explicit mouse handling, save validation and full two-part Forever character names.
 - Migrates prior hyphen-separated player names where possible, retaining the existing SavedVariables name.
