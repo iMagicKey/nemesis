@@ -1,0 +1,78 @@
+name: Publish CurseForge
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact TOC/Core version
+        required: true
+        type: string
+      channel:
+        description: Release channel (must match version suffix)
+        required: true
+        type: choice
+        options:
+          - alpha
+          - beta
+          - release
+        default: alpha
+      game_version:
+        description: Exact name from CurseForge author Game Versions API
+        required: true
+        type: string
+        default: '1.60.1'
+      approved:
+        description: Owner authorized this version and release gates are satisfied
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: nemesis-curseforge-publish
+  cancel-in-progress: false
+jobs:
+  test-build-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: curseforge
+    steps:
+      - name: Require main and explicit release approval
+        shell: bash
+        env:
+          APPROVED: ${{ inputs.approved }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$APPROVED" = true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lua 5.4
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Syntax check and mock suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in Nemesis/*.lua; do luac5.4 -p "$f"; done
+          (cd Nemesis && lua5.4 ../tests/mock.lua)
+      - name: Build and verify release metadata (no network)
+        env:
+          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ inputs.channel }}
+          GAME_VERSION: ${{ inputs.game_version }}
+        run: python3 scripts/publish.py --version "$VERSION" --channel "$CHANNEL" --game-version "$GAME_VERSION" --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nemesis-publish-candidate
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload to CurseForge author API
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID }}
+          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ inputs.channel }}
+          GAME_VERSION: ${{ inputs.game_version }}
+        run: python3 scripts/publish.py --version "$VERSION" --channel "$CHANNEL" --game-version "$GAME_VERSION"
