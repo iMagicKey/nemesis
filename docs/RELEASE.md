@@ -27,6 +27,12 @@ The [publish run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177)
 
 The Author Portal lists GitHub as the project source. GitHub Actions handles packaging and upload. The project is configured for listing. CurseForge moderation determines when it appears in the catalog.
 
+## Listing and media
+
+The [CurseForge listing preview](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/preview) includes the installation steps, feature descriptions, links to the English and Russian guides, and three labelled recreations of the 0.1.2-alpha interface. Images are maintained alongside the [user guide](USER-GUIDE.md).
+
+During the next live Forever session, capture the Characters list and entry editor, the marker settings with a visible open-world nameplate and nearby panel, and Recent fights with permitted sample data. Use a test profile or mask player names, private notes and chat before adding the captures to the CurseForge gallery. Record the client build and enabled addons in [TESTING.md](TESTING.md).
+
 ## Listing copy
 Summary: Personal PvP assistant with customizable KoS lists, enemy nameplate markers, nearby enemy tracking and encounter history for WoW Forever.
 
