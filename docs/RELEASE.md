@@ -17,6 +17,14 @@ Official docs: https://support.curseforge.com/support/solutions/articles/9000197
 Project portal: https://authors.curseforge.com/
 Repository: https://github.com/iMagicKey/nemesis
 
+## Upload history
+
+| Moscow date | Version | Channel | Source commit | CurseForge file ID | Moderation |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | 0.1.2-alpha | Alpha | [`c52d393`](https://github.com/iMagicKey/nemesis/commit/c52d39335ba6083b9fbc81fa120c78f53bbbec4a) | 10275103 | Upload accepted by the Author API. Moderation unverified. |
+
+The [publish run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177) targeted project `1872209` and WoW Forever 1.60.1. The owner approved this test upload with [#1](https://github.com/iMagicKey/nemesis/issues/1) and [#2](https://github.com/iMagicKey/nemesis/issues/2) still open for live verification.
+
 ## Listing copy
 Summary: Personal PvP assistant with customizable KoS lists, enemy nameplate markers, nearby enemy tracking and encounter history for WoW Forever.
 
