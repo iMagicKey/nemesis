@@ -25,7 +25,7 @@ Repository: https://github.com/iMagicKey/nemesis
 
 The [publish run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177) targeted project `1872209` and WoW Forever 1.60.1. The owner approved this test upload with [#1](https://github.com/iMagicKey/nemesis/issues/1) and [#2](https://github.com/iMagicKey/nemesis/issues/2) still open for live verification.
 
-The Author Portal lists GitHub as the project source. GitHub Actions handles packaging and upload. The project is currently unlisted.
+The Author Portal lists GitHub as the project source. GitHub Actions handles packaging and upload. The project is configured for listing. CurseForge moderation determines when it appears in the catalog.
 
 ## Listing copy
 Summary: Personal PvP assistant with customizable KoS lists, enemy nameplate markers, nearby enemy tracking and encounter history for WoW Forever.
