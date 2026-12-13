@@ -6,7 +6,7 @@ The current test build is **0.1.2-alpha** for **WoW Forever 1.60.1** (Interface 
 
 ## Install and get started
 
-1. Download the Forever ZIP from the [CurseForge listing](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant) after approval, or use the [GitHub Actions build](https://github.com/iMagicKey/nemesis/actions/artifacts/16677045428). If GitHub wraps the download in a second ZIP, open it and extract the Nemesis ZIP inside.
+1. Download the Forever ZIP from the [CurseForge listing](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant) after approval, or use the [GitHub Actions run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177#artifacts) (download **Nemesis-publish-candidate** under **Artifacts** while signed into GitHub). If GitHub wraps the download in a second ZIP, open it and extract the Nemesis ZIP inside.
 2. With the game closed, extract the `Nemesis` folder into the Forever client's `Interface/AddOns` directory. Check for `Interface/AddOns/Nemesis/Nemesis.toc`.
 3. Enable **Nemesis** in the game's AddOns list and type `/kos` or `/nemesis`. Turn on enemy nameplates in WoW and show friendly nameplates if you also want to track friendly players.
 4. Select a player and type `/kos add`, or open **Characters → Add** and enter the character's first name and surname. Add a guild under **Guilds** or open the current target's guild editor with `/kos guild`.
