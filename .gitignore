@@ -1,0 +1,10 @@
+dist/
+*.zip
+__pycache__/
+*.pyc
+.env
+.env.*
+WTF/
+SavedVariables/
+NemesisDB.lua
+NemesisDB.lua.bak
