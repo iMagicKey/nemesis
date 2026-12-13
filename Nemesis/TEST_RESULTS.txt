@@ -1,0 +1,60 @@
+Nemesis 0.1.1-alpha — mocked game API, Lua 5.4. No live WoW client was used.
+PASS login builds UI
+PASS Cyrillic case normalization
+PASS secret name ignored
+PASS add player
+PASS case-insensitive duplicate
+PASS plate detection
+PASS marker allocated
+PASS one sound
+PASS one history record
+PASS auto panel visible
+PASS no repeat while active
+PASS target verified
+PASS combat blocks target
+PASS click prepares target only
+PASS target attributes cleared after click
+PASS right click does not target
+PASS pending spell blocks target
+PASS held item blocks target
+PASS lost state
+PASS reappearance suppressed
+PASS expiry + hide
+PASS persistent KoS not removed
+PASS friendly guild detected
+PASS player precedence
+PASS fallback guild
+PASS undo removal
+PASS restricted name ignored
+PASS reused token rejected
+PASS instance pause
+PASS resume open world
+PASS export
+PASS duplicate import skipped
+PASS two-part Forever name accepted
+PASS invalid import rejected
+PASS valid import merged
+PASS UI tab overview
+PASS UI tab players
+PASS UI tab guilds
+PASS UI tab history
+PASS UI tab battles
+PASS UI tab visual
+PASS UI tab panel
+PASS UI tab alerts
+PASS UI tab general
+PASS UI tab transfer
+PASS editor opens
+PASS separate character profile
+PASS account restored
+PASS manual editor save
+PASS editor closes on successful save
+PASS manual name preserved
+PASS fixed marker preview visible
+PASS panel live preview visible
+PASS death recap only accessible player
+PASS no duplicate recap rows
+PASS Forever surname matches manual full name
+PASS different surname not matched
+PASS legacy hyphen normalized
+TOTAL 58

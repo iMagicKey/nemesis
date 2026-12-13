@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Nemesis | Personal PvP Assistant
+## Notes: Personal KoS list and permitted open-world nameplate alerts.
+## Author: Nemesis
+## Version: 0.1.1-alpha
+## SavedVariables: NemesisDB
+## IconTexture: Interface\AddOns\Nemesis\Media\Logo
+Core.lua
+Detection.lua
+Battles.lua
+UI.lua

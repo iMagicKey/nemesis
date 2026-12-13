@@ -1,0 +1,6 @@
+<Bindings xmlns="http://www.blizzard.com/wow/ui/">
+ <Binding name="NEMESIS_TOGGLE" header="NEMESIS">if Nemesis then Nemesis.targetAction("toggle") end</Binding>
+ <Binding name="NEMESIS_ADD">if Nemesis then Nemesis.targetAction("add") end</Binding>
+ <Binding name="NEMESIS_PANEL">if Nemesis then Nemesis.togglePanel() end</Binding>
+ <Binding name="NEMESIS_MENU">if Nemesis then Nemesis.toggleMain() end</Binding>
+</Bindings>

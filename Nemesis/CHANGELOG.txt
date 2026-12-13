@@ -1,0 +1,7 @@
+0.1.1-alpha — feedback-driven test build
+- Reworked manual entry editor: draggable header, explicit mouse handling, save validation and full two-part Forever character names.
+- Migrates prior hyphen-separated player names where possible, retaining the existing SavedVariables name.
+- Full-row targeting hit area and failure diagnostics; targeting remains restricted to out-of-combat, accessible unit tokens. Live-client success is not confirmed.
+- Fixed-position visual marker and enemy panel previews, vertical marker offset controls.
+- Experimental Recent fights page: accessible death recap player identities and name-only incoming damage meter candidates, with manual review and KoS add/edit. No protected combat log access; availability is client-dependent.
+- No new dependencies, no external communication.
