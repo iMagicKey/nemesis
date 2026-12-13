@@ -70,8 +70,8 @@ jobs:
       - name: Upload to CurseForge author API
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
-          CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID || secrets.CF_PROJECT_ID }}
+          CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID || secrets.CF_GAME_VERSION_ID }}
           VERSION: ${{ inputs.version }}
           CHANNEL: ${{ inputs.channel }}
           GAME_VERSION: ${{ inputs.game_version }}

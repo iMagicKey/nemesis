@@ -32,6 +32,26 @@ def request_json(path, token, body=None, content_type=None):
         raise SystemExit("CurseForge response uncertain; inspect Author Portal before any retry") from None
 
 
+def resolve_game_version(versions, name, configured_id=None):
+    if not isinstance(versions, list):
+        raise SystemExit("Unexpected CurseForge game versions response")
+    matching = {
+        row["id"]
+        for row in versions
+        if isinstance(row, dict)
+        and row.get("name") == name
+        and type(row.get("id")) is int
+        and row["id"] > 0
+    }
+    if configured_id is not None:
+        if configured_id not in matching:
+            raise SystemExit("Configured game-version ID/name did not match CurseForge; check Author Portal")
+        return configured_id
+    if len(matching) != 1:
+        raise SystemExit("CurseForge did not return one ID for this exact game version name; check Author Portal")
+    return matching.pop()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", required=True)
@@ -53,12 +73,13 @@ def main():
     token = os.environ.get("CF_API_TOKEN", "")
     project = os.environ.get("CF_PROJECT_ID", "")
     game_id = os.environ.get("CF_GAME_VERSION_ID", "")
-    if not token or not re.fullmatch(r"[1-9][0-9]*", project) or not re.fullmatch(r"[1-9][0-9]*", game_id):
-        raise SystemExit("Set CF_API_TOKEN secret and numeric CF_PROJECT_ID/CF_GAME_VERSION_ID variables")
+    if not token or not re.fullmatch(r"[1-9][0-9]*", project):
+        raise SystemExit("Set CF_API_TOKEN and a numeric CF_PROJECT_ID")
+    if game_id and not re.fullmatch(r"[1-9][0-9]*", game_id):
+        raise SystemExit("CF_GAME_VERSION_ID must be numeric when set")
     versions = request_json("/game/versions", token)
-    if not isinstance(versions, list) or not any(isinstance(x, dict) and x.get("id") == int(game_id) and x.get("name") == args.game_version for x in versions):
-        raise SystemExit("Configured game-version ID/name did not match CurseForge; check Author Portal")
-    metadata = {"changelog": changelog, "changelogType": "text", "displayName": f"Nemesis {v} — Forever", "gameVersions": [int(game_id)], "releaseType": args.channel}
+    game_version_id = resolve_game_version(versions, args.game_version, int(game_id) if game_id else None)
+    metadata = {"changelog": changelog, "changelogType": "text", "displayName": f"Nemesis {v} — Forever", "gameVersions": [game_version_id], "releaseType": args.channel}
     boundary = "nemesis-" + uuid.uuid4().hex
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n".encode() + json.dumps(metadata, ensure_ascii=False).encode() + f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{dest.name}\"\r\nContent-Type: application/zip\r\n\r\n".encode() + dest.read_bytes() + f"\r\n--{boundary}--\r\n".encode())
     result = request_json(f"/projects/{project}/upload-file", token, body, f"multipart/form-data; boundary={boundary}")
