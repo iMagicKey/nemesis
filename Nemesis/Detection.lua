@@ -4,6 +4,7 @@ local logo='Interface\\AddOns\\Nemesis\\Media\\Logo'
 N.logo=logo
 local function now() return GetTime() end
 local function diagnostic(k) N.errors[k]=(N.errors[k] or 0)+1 end
+local historyChanged=false
 function N.clearMark(token)
  local f=N.overlays[token]; if not f then return end; N.overlays[token]=nil
  local ok=pcall(function() f:Hide(); f:SetScript('OnUpdate',nil); f:ClearAllPoints() end); if ok then N.pool[#N.pool+1]=f end
@@ -71,8 +72,9 @@ end
 function N.log(id,r,kind)
  if not N.s.history then return end
  local t=now(); if t-(N.lastEncounter[id.full] or -1e9)<N.s.lostAfter then return end; N.lastEncounter[id.full]=t
- local entry={name=id.name,full=id.full,guild=id.guild,kind=kind,stamp=time(),zone=N.call(GetRealZoneText) or '',note=r.note or ''}; table.insert(N.p.history,1,entry); while #N.p.history>N.s.historyLimit do table.remove(N.p.history) end
+ local entry={name=id.name,full=id.full,guild=id.guildKey and id.guild or nil,kind=kind,stamp=time(),zone=N.call(GetRealZoneText) or '',note=r.note or ''}; table.insert(N.p.history,1,entry); while #N.p.history>N.s.historyLimit do table.remove(N.p.history) end
  r.last=entry.stamp; r.zone=entry.zone
+ historyChanged=true
 end
 function N.playerGUID(unit)
  local guid=N.call(UnitGUID,unit)
@@ -108,6 +110,7 @@ function N.scan()
  -- A selected or hovered player can be accessible with no visible nameplate.
  observe('target',observed,t,false)
  observe('mouseover',observed,t,false)
+ if N.updateKoSTarget then N.updateKoSTarget() end
  for key,e in pairs(N.seen) do
   local r,kind=N.match(e.id); if not r then N.seen[key]=nil else e.record=r;e.kind=kind; if t-e.last>=N.s.grace then e.active=false end; if not e.active and t-e.last>=N.s.lostAfter then N.seen[key]=nil end end
  end
@@ -115,6 +118,10 @@ function N.scan()
  for k,v in pairs(N.lastEncounter) do if t-v>math.max(600,N.s.lostAfter) then N.lastEncounter[k]=nil end end
  if N.renderPanel then N.renderPanel() end
  if N.updateOverview then N.updateOverview() end
+ if historyChanged then
+  historyChanged=false
+  if N.tab=='history' and N.refreshMain then N.refreshMain() end
+ end
 end
 function N.rows()
  local rows={}; for _,e in pairs(N.seen) do rows[#rows+1]=e end

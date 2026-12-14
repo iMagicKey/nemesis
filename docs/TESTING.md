@@ -72,3 +72,12 @@ Keep issues #9, #10 and #11 open until their client results are recorded. The ow
 | Profile and transfer | Preview an alert with channels off and on, paste a malformed import, and retry with valid data. Check added and skipped counts. Open a journal clear prompt and switch profiles before confirming. Verify the other profile remains intact. |
 
 The Alpha channel carries these changes while the live checks are pending. Lua mock results are recorded in the installation ZIP.
+
+## 0.1.6-alpha follow-up (2026-12-15)
+
+- Move and resize the window, toggle Settings and KoS, then reload. The position and dimensions should stay the same.
+- Add a selected character from Characters and their guild from Guilds. Check the explanations when there is no target, no guild or a duplicate.
+- In Encounters, check the recorded name and guild, distinguish the sword and shield in RU and EN, and use each to add, remove and undo without clearing the encounter. Older rows without a recorded guild should show the guild as unavailable.
+- Open marker and panel previews at their highest scale or offset. Verify the samples fit and leave room for the controls. Verify Diagnostics prints to chat.
+
+Client layout and rendering still require a live Forever check.

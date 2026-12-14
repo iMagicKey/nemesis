@@ -297,7 +297,7 @@ local function click(control)
  control.scripts.OnClick(control)
 end
 
-local work=N.workWindow
+local work=N.main
 click(shownButton(work.fixed,N.L('players')))
 check(N.tab=='kos' and N.kosTab=='players' and N.main==work,'KoS switches between characters and guilds in the same window')
 click(shownButton(work,'Вернуть: Westmarch Vale'))
@@ -314,19 +314,28 @@ search.scripts.OnTextChanged(search)
 check(shownText(work.scroll,'Z Last Entry / P2') and N.listPage.players==1,'note search resets pagination and filters records')
 
 N.p.history={
- {name='Journal Friend',stamp=time(),zone='Test zone'},
+ {name='Journal Friend',guild='Journal Guild',stamp=time(),zone='Test zone'},
  {name='Journal Friend',stamp=time()-20,zone='Previous zone'},
 }
 N.openMain('history')
 check(shownText(work.fixed,N.L('historyStats'):format(2,1)) and shownText(work.scroll,'Journal Friend'),'encounter summary is fixed above scrollable rows')
-check(shownButton(work.scroll,N.L('addKos')).style=='primary','journal Add to KoS is the primary action')
-click(shownButton(work.scroll,N.L('addKos')))
-check(N.p.players['journal friend'] and #N.p.history==2 and not shownButton(work.scroll,N.L('addKos')),'adding from journal updates all matching rows')
-check(shownButton(work.scroll,N.L('removeKos')).style=='danger','journal Remove from KoS uses the destructive style')
-click(shownButton(work.scroll,N.L('removeKos')))
-check(not N.p.players['journal friend'] and #N.p.history==2 and shownButton(work.scroll,N.L('addKos')),'removing KoS from journal preserves encounters')
+local function encounterButton(kind)
+ return findVisible(work.scroll,function(control) return rawget(control,'encounterKind')==kind end)
+end
+check(shownText(work.scroll,'Journal Guild'),'encounter rows display the guild alongside the name')
+check(encounterButton('players').style=='primary','journal player add is the primary action')
+click(encounterButton('players'))
+check(N.p.players['journal friend'] and #N.p.history==2 and encounterButton('players').style=='danger','adding from journal changes to the remove action')
+click(encounterButton('players'))
+check(not N.p.players['journal friend'] and #N.p.history==2 and encounterButton('players').style=='primary','removing from KoS preserves encounters')
 click(shownButton(work.fixed,'Вернуть: Journal Friend'))
-check(N.p.players['journal friend'] and shownButton(work.scroll,N.L('removeKos')),'journal undo refreshes KoS action')
+check(N.p.players['journal friend'] and encounterButton('players').style=='danger','journal undo refreshes player action')
+click(encounterButton('guilds'))
+check(N.p.guilds['journal guild'] and encounterButton('guilds').style=='danger' and N.p.players['journal friend'],'guild action changes only the guild KoS list')
+click(encounterButton('guilds'))
+check(not N.p.guilds['journal guild'] and #N.p.history==2 and N.p.players['journal friend'],'guild removal preserves both encounters and player KoS entry')
+click(shownButton(work.fixed,'Вернуть: Journal Guild'))
+check(N.p.guilds['journal guild'] and encounterButton('guilds').style=='danger','journal undo can restore a guild')
 for i=3,14 do N.p.history[i]={name='Journal '..i,stamp=time()} end
 N.refreshMain()
 click(shownButton(work.fixed,'>'))
@@ -423,9 +432,30 @@ do
  C_Timer=priorTimer
 end
 
-local settings=N.settingsWindow
+do
+ N.openMain('overview')
+ check(shownButton(work.fixed,N.L('showPanel')) and not shownButton(work.fixed,N.L('addCharacter')),'Overview keeps the panel toggle and removes add controls')
+ N.openMain('players')
+ local add=shownButton(work.fixed,N.L('addSelectedPlayer'))
+ check(add and not add:IsEnabled(),'selected-player action is disabled without a target')
+ units.target={name='Selected',realm='Player',guid='Player-901',guild='Selected Guild'}
+ ev('PLAYER_TARGET_CHANGED')
+ check(add:IsEnabled(),'selected-player action updates on target change')
+ click(add)
+ check(N.p.players['selected player'] and not shownButton(work.fixed,N.L('addSelectedPlayer')):IsEnabled(),'selected player is added and duplicate action disabled')
+ N.openMain('guilds')
+ click(shownButton(work.fixed,N.L('addSelectedGuild')))
+ check(N.p.guilds['selected guild'],'selected guild is added on the guild tab')
+ units.target={name='Guildless',guid='Player-902'}
+ ev('PLAYER_TARGET_CHANGED')
+ check(not shownButton(work.fixed,N.L('addSelectedGuild')):IsEnabled() and shownText(work.fixed,N.L('noGuild')),'guild action explains why a guildless target is unavailable')
+ units.target=nil
+ N.openMain('battles')
+end
+
+local settings=N.main
 click(work.switch)
-check(settings:IsShown() and not work:IsShown() and N.tab==settings.lastTab,'settings open in a separate window')
+check(settings==work and work:IsShown() and N.tab==work.lastSettingsTab,'settings open in the same window')
 N.openMain('general')
 local account=N.p
 click(shownButton(settings,N.L('character')))
@@ -440,13 +470,20 @@ check(N.s.language=='en' and settings.heading:GetText()==N.L('general'),'languag
 N.openMain('journals')
 check(shownText(settings,N.L('history')) and not shownButton(settings,N.L('clear')),'journal recording controls are in settings')
 click(settings.switch)
-check(N.main==work and N.tab=='battles' and not settings:IsShown(),'returning from settings restores the work page')
-local previousSettingsWidth=N.s.settingsWidth
+check(N.main==work and N.tab=='battles' and work:IsShown(),'returning from settings restores the work page')
 work.resizeGrip.scripts.OnMouseDown(work.resizeGrip,'LeftButton')
 check(work.sizing=='BOTTOMRIGHT','resize starts from the bottom right corner')
 work:SetSize(940,690)
 work.resizeGrip.scripts.OnMouseUp(work.resizeGrip)
-check(N.s.mainWidth==940 and N.s.mainHeight==690 and N.s.settingsWidth==previousSettingsWidth,'resizing saves independent window dimensions')
+local headerBar=work.closeButton.parent
+headerBar.scripts.OnDragStart()
+work:SetPoint('TOPLEFT',UIParent,'TOPLEFT',42,-87)
+headerBar.scripts.OnDragStop()
+click(work.switch)
+check(work:GetWidth()==940 and work:GetHeight()==690 and select(4,work:GetPoint())==42
+ and N.s.mainWidth==940 and N.s.mainHeight==690 and N.s.mainPosition[4]==-87,'settings keeps and saves the frame size and position')
+click(work.switch)
+check(work:GetWidth()==940 and select(5,work:GetPoint())==-87,'return to lists preserves the resized and moved window')
 
 N.openMain('transfer')
 local inner=findVisible(settings,function(child) return child.kind=='ScrollFrame' end)
@@ -487,13 +524,13 @@ check(lastSound==8959,'unavailable sound falls back to the raid warning')
 
 do
  N.openMain('history')
- local workWindow=N.workWindow
+ local workWindow=N.main
  workWindow.closeButton.parent.scripts.OnDragStart()
  click(workWindow.closeButton)
  check(not workWindow:IsShown() and not workWindow.moving and not NemesisEscapeWindow:IsShown(),
        'workspace close stops dragging and dismisses the window')
  N.openMain('general')
- local configWindow=N.settingsWindow
+ local configWindow=N.main
  click(configWindow.closeButton)
  check(not configWindow:IsShown() and not workWindow:IsShown(),'settings close dismisses the active window')
 
@@ -530,7 +567,7 @@ do
        'saving from a log keeps the user on the source page')
  N.edit('players',nil,'Navigate Elsewhere')
  N.openMain('general')
- check(configWindow:IsShown() and not form:IsShown() and not workWindow:IsShown(),
+ check(configWindow:IsShown() and not form:IsShown() and N.tab=='general',
        'explicit navigation replaces the active editor without restoring the old page')
  N.edit('players',nil,'Cancel Me')
  click(form.cancelButton)

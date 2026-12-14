@@ -2,7 +2,7 @@
 
 **A personal Kill on Sight list for World of Warcraft: Forever.** Nemesis helps you remember players and guilds you have chosen to track. When one becomes visible to the game in the open world, the addon can mark their nameplate, show their status in a nearby panel and play an alert. You can use it for characters of either faction, with no companion addon required.
 
-The steps below describe the **0.1.5-alpha candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Alpha channel on CurseForge. The annotated views use sample data and show the earlier interface, before the workspace and settings were split.
+The steps below describe the **0.1.6-alpha candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Alpha channel on CurseForge. The annotated views use sample data and show the earlier interface, before the workspace and settings were split.
 
 ## Install and get started
 
@@ -17,9 +17,9 @@ For updates, keep the same addon folder name. If your list matters to you, close
 
 ![Recreated interface preview of the KoS list and entry editor](media/kos-editor-preview.png)
 
-Maintain separate lists of **characters** and **guilds**. A character's own entry takes precedence over a matching guild entry. Use the editor to add a note, set priority from 1 to 3, and override the global sound, banner, flash, chat and marker settings. The editor can also use its own alert sound, marker layout and icon. Search by name or note. After adding a record, Nemesis shows its row and posts a local system message. Use **Restore: <name>** or `/kos undo` to restore the most recently deleted entry in the current profile and session.
+Maintain separate lists of **characters** and **guilds**. A character's own entry takes precedence over a matching guild entry. Use the editor to add a note, set priority from 1 to 3, and override the global sound, banner, flash, chat and marker settings. The editor can also use its own alert sound, marker layout and icon. Search by name or note. Each KoS tab offers a quick add for the selected player or their guild. After adding a record, Nemesis shows its row and posts a local system message. Use **Restore: <name>** or `/kos undo` to restore the most recently deleted entry in the current profile and session.
 
-The main window shows the list, encounter log and recent fights. Use **Settings** in the header to open the configuration window. Drag the bottom-right corner to resize either window. The two sizes are saved independently. Close the active window with × or Esc. In the editor, closing or pressing Cancel discards unsaved changes.
+The main window shows the list, encounter log and recent fights. Use **Settings** in the header to switch sections in the same window. Drag the title bar to move it and the bottom-right corner to resize it. Both sections use the same saved position and size. Close the active window with × or Esc. In the editor, closing or pressing Cancel discards unsaved changes.
 
 Left-click the minimap icon to open Nemesis, right-click for quick actions and Shift+left-click to toggle the nearby panel. You can move or hide the icon. Addon keybindings are available in the game's keybinding settings. The optional portrait menu is experimental.
 
@@ -37,7 +37,7 @@ Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enab
 
 ![Recreated interface preview of recent fights and alert settings](media/fights-alerts-preview.png)
 
-- **Encounter log** records sightings with a timestamp and zone and keeps a configurable history. Use the row action to add or remove the character from KoS while keeping the encounter. Configure recording and retention under **Settings → Journals**.
+- **Encounter log** records sightings with a timestamp and zone and keeps a configurable history. Each row shows the character and any guild recorded at the time. The sword manages that character, and the shield manages their guild. A plus adds the entry and a minus removes it while preserving the encounter. Configure recording and retention under **Settings → Journals**.
 - **Recent fights** is experimental. It can show accessible incoming-damage entries from death recap or the game's damage meter. A meter name is a candidate. Check the name before using **Add to KoS** to open the editor. When WoW exposes no data, you can still enter the name manually.
 - **General settings** offers an account-wide or character-specific database and automatic, English or Russian UI language. Profiles stay separate. **Import / export** shares selected list fields in `NEMESIS1` text format. Use **Select all**, then Ctrl+C to copy. The import result reports how many entries were added or skipped. Imports add entries without replacing existing ones. Use the SavedVariables backup for a full copy.
 
@@ -56,6 +56,6 @@ Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enab
 
 Detection uses visible nameplates, your current target and mouseover in the open world. A selected same-faction player stays active while the game exposes their identity, even with friendly nameplates disabled. It does not expose hidden players or measure actual distance. Target selection requires a deliberate click outside combat and is also blocked while selecting a spell target or holding an item on the cursor. Nemesis keeps its data local and does not automate combat or add players to KoS automatically.
 
-Nemesis has no dependency on EllesmereUI or Details!. The 0.1.5-alpha interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
+Nemesis has no dependency on EllesmereUI or Details!. The 0.1.6-alpha interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
 
 [Русское руководство и команды](../Nemesis/README_RU.txt)

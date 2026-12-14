@@ -380,6 +380,25 @@ local function setListScroll(main,offset)
  main.scroll:UpdateScrollChildRect()
  main.scroll:SetVerticalScroll(math.min(math.max(0,offset),main.scroll:GetVerticalScrollRange()))
 end
+local function selectedKoSEntry(kind)
+ local id=N.identity('target')
+ if not id then return nil,nil,L('unknown') end
+ local key,name
+ if kind=='guilds' then key,name=id.guildKey,id.guild else key,name=id.full,id.name end
+ if not key then return nil,nil,L('noGuild') end
+ if N.p[kind][key] then return nil,nil,L('exists')..': '..name end
+ return name,id.friendly,L('target')..': '..name
+end
+
+function N.updateKoSTarget()
+ local main=N.main
+ if not main or not main:IsShown() or N.tab~='kos' or not rawget(main,'kosTarget') then return end
+ local controls=main.kosTarget
+ local name,_,status=selectedKoSEntry(N.kosTab)
+ controls.add:SetEnabled(name~=nil)
+ controls.status:SetText(status)
+end
+
 local function records(main,fixed,list,kind,offset)
  local footer=listFooter(fixed)
  local countLabel=text(footer,'',12,muted)
@@ -398,6 +417,16 @@ local function records(main,fixed,list,kind,offset)
   tab:setStyle(tab.selected and 'selected' or 'secondary')
  end
  at(fixed,L(kind=='players' and 'addCharacter' or 'addGuildName'),377,46,138,function() N.edit(kind) end,'primary')
+ local addTarget=at(fixed,L(kind=='players' and 'addSelectedPlayer' or 'addSelectedGuild'),10,82,253,function()
+  local name,friendly=selectedKoSEntry(kind)
+  if name then N.add(kind,name,kind=='players' and {friendly=friendly} or nil) end
+ end)
+ local targetStatus=text(fixed,'',11,muted)
+ targetStatus:SetPoint('LEFT',addTarget,'RIGHT',8,0)
+ targetStatus:SetPoint('RIGHT',fixed,'LEFT',515,0)
+ targetStatus:SetWordWrap(false)
+ main.kosTarget={add=addTarget,status=targetStatus}
+ N.updateKoSTarget()
  undoButton(footer,kind,114,3,190,true)
  local rows={}
  local empty=line(list,'',8,13,muted)
@@ -793,9 +822,10 @@ local function journalRow(list,index,name,details,action,callback,style)
  label:SetWidth(330)
  label:SetWordWrap(false)
  local summary=text(row,details,11,muted)
- summary:SetPoint('BOTTOMLEFT',8,7)
+ summary:SetPoint('BOTTOMLEFT',8,action and 7 or 4)
  summary:SetWidth(330)
  summary:SetWordWrap(false)
+ if not action then return row end
  local b=button(row,action,150,28,callback,nil,style)
  b:SetPoint('RIGHT',-8,0)
  return b
@@ -816,6 +846,31 @@ local function journalTime(stamp)
  end
  return L('timeUnknown')
 end
+local function encounterAction(row,kind,name,offset)
+ local key=N.entryKey(kind,name)
+ local present=key and N.p[kind][key]
+ local label=L(kind=='players' and (present and 'removeJournalPlayer' or 'addJournalPlayer')
+                              or (present and 'removeJournalGuild' or 'addJournalGuild'))
+ local b=button(row,present and '−' or '+',54,30,function()
+  if not key then return end
+  if N.p[kind][key] then N.remove(kind,key) else N.add(kind,name) end
+ end,nil,present and 'danger' or 'primary')
+ b:SetPoint('RIGHT',offset,0)
+ b.label:ClearAllPoints()
+ b.label:SetPoint('RIGHT',-6,0)
+ local icon=b:CreateTexture(nil,'ARTWORK')
+ icon:SetTexture('Interface\\AddOns\\Nemesis\\Media\\EncounterActions')
+ icon:SetSize(20,20)
+ icon:SetPoint('LEFT',6,0)
+ if kind=='players' then icon:SetTexCoord(0,.5,0,1) else icon:SetTexCoord(.5,1,0,1) end
+ icon:SetVertexColor(1,1,1,key and 1 or .4)
+ b.encounterKind=kind
+ b:SetEnabled(key~=nil)
+ b:HookScript('OnEnter',function() tip(b,{label,key and name or L('noGuild')}) end)
+ b:HookScript('OnLeave',function() if GameTooltip:IsOwned(b) then GameTooltip:Hide() end end)
+ b:HookScript('OnHide',function() if GameTooltip:IsOwned(b) then GameTooltip:Hide() end end)
+end
+
 local function encounterLog(main,fixed,list,offset)
  local entries=N.p.history
  local unique={}
@@ -826,21 +881,22 @@ local function encounterLog(main,fixed,list,offset)
  line(fixed,L('historyStats'):format(#entries,count(unique)),4,14)
  local clear=at(fixed,L('clearEncounters'),10,32,175,function() confirmClearJournal('history') end,'quiet')
  clear:SetEnabled(#entries>0)
- undoButton(fixed,'players',198,32,312)
+ if N.undo then undoButton(fixed,N.undo.kind,198,32,312) end
  local first,last=journalPage(main,fixed,'history',#entries)
  if #entries==0 then line(list,L('emptyEncounters'),8,13,muted) end
  for i=first,last do
   local e=entries[i]
   local name=e.name or e.full or ''
-  local key=N.playerKey(name)
   local details=journalTime(e.stamp)
   if e.zone and e.zone~='' then details=details..' / '..e.zone end
-  local action=N.p.players[key] and 'removeKos' or 'addKos'
-  local function toggle()
-   if N.p.players[key] then N.remove('players',key) else N.add('players',name) end
-  end
-  local b=journalRow(list,i-first+1,name,details,L(action),toggle,action=='addKos' and 'primary' or 'danger')
-  b:SetEnabled(key~=nil)
+  local guild=N.key(e.guild) and e.guild or nil
+  local row=journalRow(list,i-first+1,name,details)
+  local guildLabel=text(row,guild or L('noGuild'),11,muted)
+  guildLabel:SetPoint('TOPLEFT',8,-21)
+  guildLabel:SetWidth(330)
+  guildLabel:SetWordWrap(false)
+  encounterAction(row,'players',name,-68)
+  encounterAction(row,'guilds',guild,-8)
  end
  list:SetHeight(math.max(34,(last-first+1)*55))
  setListScroll(main,offset)
@@ -963,11 +1019,6 @@ function N.updateOverview()
  if not main or not main:IsShown() or N.tab~='overview' or not rawget(main,'overview') then return end
  local view=main.overview
  view.summary:SetText(L('players')..': '..count(N.p.players)..'     '..L('guilds')..': '..count(N.p.guilds)..'     '..L('encounters')..': '..#N.p.history)
- local target=N.identity('target')
- view.target:SetText(target and (L('target')..': '..target.name) or L('unknown'))
- view.edit:SetEnabled(target~=nil)
- view.edit:setStyle('secondary')
- view.edit.label:SetText(L(target and N.p.players[target.full] and 'editTarget' or 'reviewTarget'))
  local rows=N.rows()
  view.empty:SetShown(#rows==0)
  for i,label in ipairs(view.rows) do
@@ -994,27 +1045,24 @@ function N.refreshMain()
  main.renderedKoSTab=N.kosTab
  main.heading:SetText(L(tab))
  main.switch.label:SetText(L(main.settings and 'workspace' or 'configuration'))
- for i,button in ipairs(main.nav) do
-  local key=main.tabs[i]
+ main.workNav:SetShown(not main.settings)
+ main.settingsNav:SetShown(main.settings)
+ for key,button in pairs(main.nav) do
   button.label:SetText(L(key))
-  button.selected=key==tab
-  button:setStyle(button.selected and 'selected' or 'quiet')
+  button:setStyle(key==tab and 'selected' or 'quiet')
  end
- if main.settings then
-  main.markerCaption:SetText(L('preview'))
-  main.markerPreview:SetShown(tab=='visual')
-  main.panelPreview:SetShown(tab=='panel')
-  if N.updateMarkerPreview then N.updateMarkerPreview() end
- end
+ main.markerCaption:SetText(L('preview'))
+ main.markerPreview:SetShown(tab=='visual')
+ main.panelPreview:SetShown(tab=='panel')
  local listTab=tab=='kos' or tab=='history' or tab=='battles'
  local content=clearContent(main)
  local controls=(listTab or tab=='overview' or tab=='transfer') and fixedContent(main) or nil
  main.scroll:SetShown(tab~='transfer')
  main.scroll:ClearAllPoints()
  local top=-110
- if tab=='visual' or tab=='panel' then top=-388
- elseif tab=='overview' then top=-234
- elseif tab=='kos' then top=-195
+ if tab=='visual' or tab=='panel' then top=-314
+ elseif tab=='overview' then top=-190
+ elseif tab=='kos' then top=-246
  elseif tab=='history' then top=-181
  elseif tab=='battles' then top=-203 end
  main.scroll:SetPoint('TOPLEFT',210,top)
@@ -1029,11 +1077,7 @@ function N.refreshMain()
   local view={rows={}}
   main.overview=view
   view.summary=line(controls,'',8,15)
-  view.target=line(controls,'',40,13,muted)
-  at(controls,L('addCharacter'),10,68,165,function() N.edit('players') end,'primary')
-  view.edit=at(controls,L('reviewTarget'),183,68,177,function() N.targetAction('edit') end)
-  local panelButton=at(controls,L('panel'),368,68,147,N.togglePanel)
-  buttonTip(panelButton,'showPanel')
+  at(controls,L('showPanel'),10,38,230,N.togglePanel)
   line(f,L('nearby'),y,16)
   view.empty=line(f,L('panelEmpty'),38,13,muted)
   for i=1,8 do view.rows[i]=line(f,'',38+(i-1)*24,13) end
@@ -1069,7 +1113,7 @@ function N.refreshMain()
   line(f,L('profileHint'),y+30,12,muted)
   line(f,L('toggleHint'),y+73,12,muted)
   y=y+125
-  at(f,L('diagnostics'),10,y,210,N.debug)
+  at(f,L('diagnosticsChat'),10,y,217,N.debug)
   local reset=at(f,L('reset'),235,y,230,function()
    StaticPopupDialogs.NEMESIS_RESET.text=L('resetConfirm')
    StaticPopup_Show('NEMESIS_RESET')
@@ -1086,8 +1130,12 @@ function N.refreshMain()
  f:SetHeight(math.max(480,y+10))
  setListScroll(main,offset)
 end
+local settingsPages={}
+for _,tab in ipairs(settingsTabs) do settingsPages[tab]=true end
+
 function N.openMain(tab)
- if not N.workWindow then return end
+ local window=N.main
+ if not window then return end
  if N.editor and N.editor:IsShown() then
   N.editor.session=nil
   N.editor:Hide()
@@ -1096,15 +1144,10 @@ function N.openMain(tab)
   N.kosTab=tab
   tab='kos'
  end
- tab=tab or N.workWindow.lastTab
- local window=N.workWindow
- for _,key in ipairs(settingsTabs) do
-  if key==tab then window=N.settingsWindow; break end
- end
- if N.main~=window then N.main:Hide() end
- N.main=window
+ tab=tab or window.lastWorkTab
  N.tab=tab
- window.lastTab=tab
+ window.settings=settingsPages[tab]==true
+ if window.settings then window.lastSettingsTab=tab else window.lastWorkTab=tab end
  window:Show()
  syncEscapeWindow()
  N.refreshMain()
@@ -1125,19 +1168,22 @@ local function applyWindowSize(window)
  local maxWidth=math.max(800,UIParent:GetWidth())
  local maxHeight=math.max(550,UIParent:GetHeight())
  window:SetResizeBounds(800,550,maxWidth,maxHeight)
- window:SetSize(math.max(800,math.min(maxWidth,N.s[window.widthKey])),
-                math.max(550,math.min(maxHeight,N.s[window.heightKey])))
+ window:SetSize(math.max(800,math.min(maxWidth,N.s.mainWidth)),
+                math.max(550,math.min(maxHeight,N.s.mainHeight)))
 end
 
-local function buildWindow(tabs,settings)
- local f=frame(UIParent,800,550,nil,settings and 'NemesisSettingsWindow' or 'NemesisWorkspace')
- f.settings=settings
- f.tabs=tabs
- f.lastTab=settings and 'general' or 'overview'
- f.widthKey=settings and 'settingsWidth' or 'mainWidth'
- f.heightKey=settings and 'settingsHeight' or 'mainHeight'
+local function restoreWindowPosition(window)
+ local p=N.s.mainPosition
+ window:ClearAllPoints()
+ window:SetPoint(p[1],UIParent,p[2],p[3],p[4])
+end
+
+local function buildWindow()
+ local f=frame(UIParent,800,550,nil,'NemesisWorkspace')
+ f.lastWorkTab='overview'
+ f.lastSettingsTab='general'
  f:SetFrameStrata('DIALOG')
- f:SetPoint('CENTER')
+ restoreWindowPosition(f)
  f:EnableMouse(true)
  f:SetResizable(true)
  applyWindowSize(f)
@@ -1145,7 +1191,10 @@ local function buildWindow(tabs,settings)
  header:SetPoint('TOPLEFT')
  header:SetPoint('TOPRIGHT')
  header:SetHeight(62)
- local stopDrag=drag(f,header)
+ local stopDrag=drag(f,header,function()
+  local point,_,relativePoint,x,y=f:GetPoint(1)
+  if point and relativePoint and x and y then N.s.mainPosition={point,relativePoint,x,y} end
+ end)
  local logo=header:CreateTexture(nil,'ARTWORK')
  logo:SetTexture(N.logo)
  logo:SetPoint('LEFT',14,0)
@@ -1157,20 +1206,27 @@ local function buildWindow(tabs,settings)
  local close=windowCloseButton(header,f)
  f.closeButton=close
  close:SetPoint('RIGHT',-13,0)
- f.switch=button(header,L(settings and 'workspace' or 'configuration'),145,29,function()
-  N.openMain(settings and N.workWindow.lastTab or N.settingsWindow.lastTab)
+ f.switch=button(header,L('configuration'),145,29,function()
+  N.openMain(f.settings and f.lastWorkTab or f.lastSettingsTab)
  end,nil,'secondary')
  f.switch:SetPoint('RIGHT',close,'LEFT',-9,0)
  local sidebar=frame(f,190,477,{.085,.095,.115,1})
  sidebar:SetPoint('TOPLEFT',8,-64)
  sidebar:SetPoint('BOTTOMLEFT',8,9)
  f.nav={}
- for i,key in ipairs(tabs) do
-  local b=at(sidebar,L(key),5,7+(i-1)*40,180,function() N.openMain(key) end)
-  b.label:ClearAllPoints()
-  b.label:SetPoint('LEFT',10,0)
-  f.nav[i]=b
+ local function makeNavigation(tabs)
+  local group=CreateFrame('Frame',nil,sidebar)
+  group:SetAllPoints(sidebar)
+  for i,key in ipairs(tabs) do
+   local b=at(group,L(key),5,7+(i-1)*40,180,function() N.openMain(key) end)
+   b.label:ClearAllPoints()
+   b.label:SetPoint('LEFT',10,0)
+   f.nav[key]=b
+  end
+  return group
  end
+ f.workNav=makeNavigation(workTabs)
+ f.settingsNav=makeNavigation(settingsTabs)
  f.heading=text(f,'',21,{.94,.95,.97})
  f.heading:SetPoint('TOPLEFT',216,-72)
  local scroll=CreateFrame('ScrollFrame',nil,f,'UIPanelScrollFrameTemplate')
@@ -1194,8 +1250,8 @@ local function buildWindow(tabs,settings)
   if not resizing then return end
   resizing=false
   f:StopMovingOrSizing()
-  N.s[f.widthKey]=f:GetWidth()
-  N.s[f.heightKey]=f:GetHeight()
+  N.s.mainWidth=f:GetWidth()
+  N.s.mainHeight=f:GetHeight()
  end
  grip:SetScript('OnMouseDown',function(_,mouse)
   if mouse=='LeftButton' then resizing=true; f:StartSizing('BOTTOMRIGHT') end
@@ -1213,15 +1269,15 @@ local function buildWindow(tabs,settings)
 end
 
 local function buildPreviews(f)
- local demo=frame(f,540,270,panel); demo:SetPoint('TOPLEFT',210,-110); f.markerPreview=demo; local lab=text(demo,L('preview'),12,muted); lab:SetPoint('TOPLEFT',10,-8); f.markerCaption=lab
- local hp=frame(demo,112,18,{.20,.06,.07,1}); hp:SetPoint('BOTTOM',0,36); local nm=text(hp,'Darkblade',11); nm:SetPoint('CENTER'); local im=demo:CreateTexture(nil,'ARTWORK'); local kos=text(demo,'KoS',11,red); kos:SetPoint('BOTTOM',hp,'TOP',0,1)
- demo:SetScript('OnUpdate',function() local c=N.s.activeColor; local preset=N.s.preset; im:ClearAllPoints(); im:SetPoint('BOTTOM',hp,'TOP',0,N.s.markOffset+(preset=='both' and 14 or 0)); im:SetTexture(N.s.mark=='skull' and 'Interface\\TargetingFrame\\UI-RaidTargetingIcon_8' or N.logo); im:SetSize(N.s.markSize,N.s.markSize); im:SetShown(preset~='frame'); local alpha=N.s.markAlpha*(N.s.pulse and (.72+.28*math.sin(GetTime()*5)) or 1); im:SetAlpha(alpha); kos:SetShown(preset=='both'); kos:SetAlpha(alpha); kos:SetTextColor(unpack(c)); hp:SetBackdropBorderColor(unpack(preset=='icon' and edge or c)); end); demo:Hide()
- local outer=frame(f,540,270,panel); outer:SetPoint('TOPLEFT',210,-110); f.panelPreview=outer
+ local demo=frame(f,540,196,panel); demo:SetPoint('TOPLEFT',210,-110); f.markerPreview=demo; local lab=text(demo,L('preview'),12,muted); lab:SetPoint('TOPLEFT',10,-8); f.markerCaption=lab
+ local hp=frame(demo,112,18,{.20,.06,.07,1}); hp:SetPoint('BOTTOM',0,29); local nm=text(hp,'Darkblade',11); nm:SetPoint('CENTER'); local im=demo:CreateTexture(nil,'ARTWORK'); local kos=text(demo,'KoS',11,red); kos:SetPoint('BOTTOM',hp,'TOP',0,1)
+ demo:SetScript('OnUpdate',function() local c=N.s.activeColor; local preset=N.s.preset; im:ClearAllPoints(); im:SetPoint('BOTTOM',hp,'TOP',0,(N.s.markOffset+(preset=='both' and 14 or 0))*.68); im:SetTexture(N.s.mark=='skull' and 'Interface\\TargetingFrame\\UI-RaidTargetingIcon_8' or N.logo); im:SetSize(N.s.markSize*.68,N.s.markSize*.68); im:SetShown(preset~='frame'); local alpha=N.s.markAlpha*(N.s.pulse and (.72+.28*math.sin(GetTime()*5)) or 1); im:SetAlpha(alpha); kos:SetShown(preset=='both'); kos:SetAlpha(alpha); kos:SetTextColor(unpack(c)); hp:SetBackdropBorderColor(unpack(preset=='icon' and edge or c)); end); demo:Hide()
+ local outer=frame(f,540,196,panel); outer:SetPoint('TOPLEFT',210,-110); f.panelPreview=outer
  local caption=text(outer,L('preview')..' / '..L('previewHint'),12,muted); caption:SetPoint('TOPLEFT',10,-8)
- local sample=frame(outer,330,146); sample:SetPoint('CENTER',0,-8); local logo2=sample:CreateTexture(nil,'ARTWORK'); logo2:SetTexture(N.logo); logo2:SetSize(26,26); logo2:SetPoint('TOPLEFT',8,-6); local tt=text(sample,'NEMESIS',13); tt:SetPoint('TOPLEFT',40,-11); local stat=text(sample,'1 / 2',10,muted); stat:SetPoint('TOPRIGHT',-12,-12)
+ local sample=frame(outer,330,146); sample:SetPoint('TOP',0,-25); local logo2=sample:CreateTexture(nil,'ARTWORK'); logo2:SetTexture(N.logo); logo2:SetSize(26,26); logo2:SetPoint('TOPLEFT',8,-6); local tt=text(sample,'NEMESIS',13); tt:SetPoint('TOPLEFT',40,-11); local stat=text(sample,'1 / 2',10,muted); stat:SetPoint('TOPRIGHT',-12,-12)
  local sampleRows={}; for i,name in ipairs({'Darkblade Ash','Silverwind Frost'}) do local r=frame(sample,310,36,panel); r:SetPoint('TOPLEFT',6,-38-(i-1)*39); local n=text(r,name,13); n:SetPoint('TOPLEFT',12,-5); local d=text(r,i==1 and 'Rogue' or 'Mage',10,muted); d:SetPoint('BOTTOMLEFT',12,5); local st=text(r,'',10); st:SetPoint('RIGHT',-15,0); sampleRows[i]={row=r,name=n,state=st} end
  local footer=text(sample,L('previewHint'),10,muted); footer:SetPoint('BOTTOMLEFT',10,9)
- function N.updatePanelPreview() if not outer:IsShown() then return end; local scale=math.min(N.s.panelScale,520/N.s.panelWidth,230/146); sample:SetScale(scale); sample:SetWidth(N.s.panelWidth); sample:SetAlpha(N.s.panelAlpha); footer:SetText(L('previewHint')); caption:SetText(L('preview')..' / '..L('previewHint')..(scale<N.s.panelScale and ' (fit)' or '')); for i,r in ipairs(sampleRows) do local c=i==1 and N.s.activeColor or N.s.lostColor; r.row:SetWidth(N.s.panelWidth-12); r.row:SetBackdropColor(c[1]*.15+.04,c[2]*.15+.04,c[3]*.15+.04,1); r.row:SetBackdropBorderColor(c[1]*.55,c[2]*.55,c[3]*.55,1); r.name:SetTextColor(unpack(c)); r.state:SetText(i==1 and L('active') or '12 '..L('seconds')); r.state:SetTextColor(unpack(c)) end end
+ function N.updatePanelPreview() if not outer:IsShown() then return end; local scale=math.min(N.s.panelScale,520/N.s.panelWidth,163/146); sample:SetScale(scale); sample:SetWidth(N.s.panelWidth); sample:SetAlpha(N.s.panelAlpha); footer:SetText(L('previewHint')); caption:SetText(L('preview')..' / '..L('previewHint')..(scale<N.s.panelScale and ' (fit)' or '')); for i,r in ipairs(sampleRows) do local c=i==1 and N.s.activeColor or N.s.lostColor; r.row:SetWidth(N.s.panelWidth-12); r.row:SetBackdropColor(c[1]*.15+.04,c[2]*.15+.04,c[3]*.15+.04,1); r.row:SetBackdropBorderColor(c[1]*.55,c[2]*.55,c[3]*.55,1); r.name:SetTextColor(unpack(c)); r.state:SetText(i==1 and L('active') or '12 '..L('seconds')); r.state:SetTextColor(unpack(c)) end end
  outer:Hide()
 end
 
@@ -1245,10 +1301,8 @@ function N.buildMain()
  N.escapeWindow=escapeWindow
  UISpecialFrames=UISpecialFrames or {}
  table.insert(UISpecialFrames,'NemesisEscapeWindow')
- N.workWindow=buildWindow(workTabs,false)
- N.settingsWindow=buildWindow(settingsTabs,true)
- N.main=N.workWindow
- buildPreviews(N.settingsWindow)
+ N.main=buildWindow()
+ buildPreviews(N.main)
 end
 function N.debug() local n=count(N.tokens); N.msg('API '..tostring(select(4,GetBuildInfo()))..' | nameplates='..n..' | KoS='..count(N.seen)..' | combat='..tostring(N.combat())..' | openWorld='..tostring(N.openWorld())..' | secrets='..tostring(type(issecretvalue)=='function')); for k,v in pairs(N.errors) do N.msg(k..': '..v) end end
 function N.buildUI()
@@ -1278,8 +1332,8 @@ function N.buildUI()
    N.enemyPanel:ClearAllPoints()
    N.enemyPanel:SetPoint(position[1],UIParent,position[2],position[3],position[4])
    N.positionMini()
-   applyWindowSize(N.workWindow)
-   applyWindowSize(N.settingsWindow)
+   applyWindowSize(N.main)
+   restoreWindowPosition(N.main)
    N.changed()
   end,
  }

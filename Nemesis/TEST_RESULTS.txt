@@ -1,4 +1,4 @@
-Nemesis 0.1.5-alpha — mocked game API, Lua 5.4. No live WoW client was used.
+Nemesis 0.1.6-alpha — mocked game API, Lua 5.4. No live WoW client was used.
 PASS login builds UI
 PASS Cyrillic case normalization
 PASS secret name ignored
@@ -109,11 +109,14 @@ PASS a new entry is revealed on its own list page
 PASS scrolling record rows leaves filters and tabs in place
 PASS note search resets pagination and filters records
 PASS encounter summary is fixed above scrollable rows
-PASS journal Add to KoS is the primary action
-PASS adding from journal updates all matching rows
-PASS journal Remove from KoS uses the destructive style
-PASS removing KoS from journal preserves encounters
-PASS journal undo refreshes KoS action
+PASS encounter rows display the guild alongside the name
+PASS journal player add is the primary action
+PASS adding from journal changes to the remove action
+PASS removing from KoS preserves encounters
+PASS journal undo refreshes player action
+PASS guild action changes only the guild KoS list
+PASS guild removal preserves both encounters and player KoS entry
+PASS journal undo can restore a guild
 PASS journal pages can reach all retained entries without moving the summary
 PASS recent fights controls stay above the records
 PASS recent fights identify a candidate with its timestamp
@@ -131,7 +134,13 @@ PASS refreshing the same multi-hit recap is idempotent
 PASS legacy saved recap signatures drop embedded GUIDs
 PASS deferred fight collection cannot write to a different profile
 PASS deferred fight collection expires after switching away and back
-PASS settings open in a separate window
+PASS Overview keeps the panel toggle and removes add controls
+PASS selected-player action is disabled without a target
+PASS selected-player action updates on target change
+PASS selected player is added and duplicate action disabled
+PASS selected guild is added on the guild tab
+PASS guild action explains why a guildless target is unavailable
+PASS settings open in the same window
 PASS choosing character activates isolated data
 PASS active profile label reflects the switch
 PASS returning to account restores the original profile
@@ -139,7 +148,8 @@ PASS language dropdown refreshes visible labels
 PASS journal recording controls are in settings
 PASS returning from settings restores the work page
 PASS resize starts from the bottom right corner
-PASS resizing saves independent window dimensions
+PASS settings keeps and saves the frame size and position
+PASS return to lists preserves the resized and moved window
 PASS transfer uses one text scroll area
 PASS select all highlights existing text without replacing it
 PASS pinned icon prevents dragging
@@ -165,4 +175,4 @@ PASS slash shortcut closes the editor before the workspace
 PASS import reports duplicates and preserves existing notes
 PASS malformed import does not create partial records
 PASS reset restores settings and keeps the selected profile
-TOTAL 166
+TOTAL 176

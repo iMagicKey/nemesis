@@ -1,3 +1,9 @@
+0.1.6-alpha — shared workspace and encounter controls
+- Use a single movable, resizable window for KoS and Settings. Save its size and position.
+- Keep the panel toggle in Overview and place target-specific adds in the Characters and Guilds tabs.
+- Show the character and recorded guild in encounters. A sword and shield add or remove each independently.
+- Reduce preview height and label diagnostics as a chat action.
+
 0.1.5-alpha — interface and detection review
 - Keep an accessible target or mouseover active without a visible nameplate. Start the loss timer only after no source can identify that player.
 - Make Add to KoS the primary action, show Remove as a destructive action, and give the panel a pushpin icon with a state tooltip.
