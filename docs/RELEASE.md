@@ -21,15 +21,17 @@ Repository: https://github.com/iMagicKey/nemesis
 
 | Moscow date | Version | Channel | Source commit | CurseForge file ID | Moderation |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | 0.1.2-alpha | Alpha | [`c52d393`](https://github.com/iMagicKey/nemesis/commit/c52d39335ba6083b9fbc81fa120c78f53bbbec4a) | [10275103](https://authors.curseforge.com/#/projects/1872209/files/10275103) | Under Review in the Author Portal on 2026-12-13. |
+| 2026-12-13 | 0.1.2-alpha | Alpha | [`c52d393`](https://github.com/iMagicKey/nemesis/commit/c52d39335ba6083b9fbc81fa120c78f53bbbec4a) | [10275103](https://authors.curseforge.com/#/projects/1872209/files/10275103) | Under Review on 2026-12-13. Approved in the Author Portal on 2026-12-14 (Moscow date). |
 
 The [publish run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177) targeted project `1872209` and WoW Forever 1.60.1. The owner approved this test upload with [#1](https://github.com/iMagicKey/nemesis/issues/1) and [#2](https://github.com/iMagicKey/nemesis/issues/2) still open for live verification.
 
-The Author Portal lists GitHub as the project source. GitHub Actions handles packaging and upload. The project is configured for listing. CurseForge moderation determines when it appears in the catalog.
+The Author Portal lists GitHub as the project source. GitHub Actions handles packaging and upload. The project is listed on the CurseForge website.
+
+The [public Files page with alpha enabled](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/files/all?page=1&pageSize=20&showAlphaFiles=show) lists 0.1.2-alpha for manual download. CurseForge App requires an approved Beta or Release for a new project to sync.
 
 ## Listing and media
 
-The [CurseForge listing preview](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/preview) includes the installation steps, feature descriptions, links to the English and Russian guides, and three labelled recreations of the 0.1.2-alpha interface. The same three images are saved in the [CurseForge Media gallery](https://authors.curseforge.com/#/projects/1872209/media) with titles and captions that identify them as interface previews. Source PNGs are maintained alongside the [user guide](USER-GUIDE.md).
+The [public CurseForge listing](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant) includes the installation steps, feature descriptions, links to the English and Russian guides, and three labelled recreations of the 0.1.2-alpha interface. The same three images are saved in the [CurseForge Media gallery](https://authors.curseforge.com/#/projects/1872209/media) with titles and captions that identify them as interface previews. Source PNGs are maintained alongside the [user guide](USER-GUIDE.md).
 
 During the next live Forever session, capture the Characters list and entry editor, the marker settings with a visible open-world nameplate and nearby panel, and Recent fights with permitted sample data. Use a test profile or mask player names, private notes and chat before adding the captures to the CurseForge gallery. Record the client build and enabled addons in [TESTING.md](TESTING.md).
 
