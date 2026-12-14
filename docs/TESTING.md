@@ -23,9 +23,16 @@
 
 - Reproduced a wrong-target case in the mock when a plate token was recycled for a different player with the same name. The click now requires a currently accessible player GUID matching the GUID observed for that row. The GUID is held in memory and is omitted from SavedVariables. Marks, detection and history still work when the GUID is unavailable.
 - The Lua mock passed 83 checks, including same-name token reuse, matching alternate tokens, missing or restricted GUIDs, and post-click diagnostics. Real target selection and GUI behavior require a live Forever check.
-- Public CurseForge build remains 0.1.2-alpha. The Beta candidate is for manual verification before release.
+### Live release checks reported by the owner (2026-12-14)
 
-## Next live pass (critical)
+The owner reported that both requested Forever scenarios passed for the 0.1.3-beta candidate and authorized the Beta upload.
+
+- [#1](https://github.com/iMagicKey/nemesis/issues/1) — manually add a character by first name and surname through the editor, then verify the entry persists after relogging.
+- [#2](https://github.com/iMagicKey/nemesis/issues/2) — a click on an active nearby row selected the intended unit out of combat and was blocked in combat.
+
+The report did not include the exact client build or enabled addon list. Keep the broader editor, unusual targeting conditions and compatibility checks open for separate verification.
+
+## Remaining live coverage
 1. Install the 0.1.3-beta candidate, back up NemesisDB, /console scriptErrors 1 and /reload.
 2. Manual add in RU/EN: name field readable, no square, drag dialog, Save adds full first+last name, edit existing, cancel/undo, persistence. With a backed-up test profile containing both legacy and canonical keys, edit the legacy row and verify that the canonical row and both entries survive reload.
 3. Target row outside combat while valid accessible nameplate present. Test multiple names/surnames and recycled plate tokens; the selected unit must match the row. When the game hides the player GUID, targeting should be unavailable and the marker should still work when the API permits it. In combat the action must be blocked. Collect /kos debug + Lua errors if broken.
