@@ -29,7 +29,7 @@ The Author Portal lists GitHub as the project source. GitHub Actions handles pac
 
 ## Listing and media
 
-The [CurseForge listing preview](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/preview) includes the installation steps, feature descriptions, links to the English and Russian guides, and three labelled recreations of the 0.1.2-alpha interface. Images are maintained alongside the [user guide](USER-GUIDE.md).
+The [CurseForge listing preview](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/preview) includes the installation steps, feature descriptions, links to the English and Russian guides, and three labelled recreations of the 0.1.2-alpha interface. The same three images are saved in the [CurseForge Media gallery](https://authors.curseforge.com/#/projects/1872209/media) with titles and captions that identify them as interface previews. Source PNGs are maintained alongside the [user guide](USER-GUIDE.md).
 
 During the next live Forever session, capture the Characters list and entry editor, the marker settings with a visible open-world nameplate and nearby panel, and Recent fights with permitted sample data. Use a test profile or mask player names, private notes and chat before adding the captures to the CurseForge gallery. Record the client build and enabled addons in [TESTING.md](TESTING.md).
 
