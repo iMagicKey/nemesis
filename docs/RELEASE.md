@@ -23,6 +23,9 @@ Repository: https://github.com/iMagicKey/nemesis
 | Moscow date | Version | Channel | Source commit | CurseForge file ID | Moderation |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-13 | 0.1.2-alpha | Alpha | [`c52d393`](https://github.com/iMagicKey/nemesis/commit/c52d39335ba6083b9fbc81fa120c78f53bbbec4a) | [10275103](https://authors.curseforge.com/#/projects/1872209/files/10275103) | Under Review on 2026-12-13. Approved in the Author Portal on 2026-12-14 (Moscow date). |
+| 2026-12-14 | 0.1.3-beta | Beta | [`7f51289`](https://github.com/iMagicKey/nemesis/commit/7f51289bc9625bd1406232b158562ba0d1a0ead8) | [10301079](https://authors.curseforge.com/#/projects/1872209/files/10301079) | Upload accepted by CurseForge. Moderation unconfirmed. |
+
+The [Beta publish run](https://github.com/iMagicKey/nemesis/actions/runs/49277115277) passed 83 Lua mock checks and uploaded the approved 0.1.3-beta for WoW Forever 1.60.1. Owner-reported live checks are recorded in [TESTING.md](TESTING.md).
 
 The [publish run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177) targeted project `1872209` and WoW Forever 1.60.1. The owner approved this test upload with [#1](https://github.com/iMagicKey/nemesis/issues/1) and [#2](https://github.com/iMagicKey/nemesis/issues/2) still open for live verification.
 
