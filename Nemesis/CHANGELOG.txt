@@ -1,3 +1,9 @@
+0.1.5-alpha — interface and detection review
+- Keep an accessible target or mouseover active without a visible nameplate. Start the loss timer only after no source can identify that player.
+- Make Add to KoS the primary action, show Remove as a destructive action, and give the panel a pushpin icon with a state tooltip.
+- Give the workspace, settings and editor consistent close behavior and keep keyboard focus inside an open editor.
+- Clarify list and journal actions, disabled states and import results. Bind portrait and minimap actions to the inspected player and profile.
+
 0.1.4-beta — interface regression candidate
 - Combine character and guild KoS lists into two tabs with search by name or note, add/edit/remove and named undo. Reveal a new entry after saving and confirm the addition locally in system chat.
 - Separate the workspace and settings, save their individual sizes, and keep list and journal controls outside the scrolling area. Capture clicks on interactive window backgrounds.

@@ -31,15 +31,27 @@ function F:SetVerticalScroll(offset) self.scrollOffset=offset end
 function F:GetVerticalScroll() return rawget(self,'scrollOffset') or 0 end
 function F:GetVerticalScrollRange() return math.max(0,(rawget(self,'child') and self.child:GetHeight() or 0)-self:GetHeight()) end
 function F:SetEnabled(enabled) self.enabled=enabled end
+function F:IsEnabled() return rawget(self,'enabled')~=false end
 function F:EnableMouse(enabled) self.mouseEnabled=enabled end
-function F:SetFocus() self.focused=true end
+local focusedInput
+function F:SetFocus()
+ if focusedInput then focusedInput:ClearFocus() end
+ self.focused=true
+ focusedInput=self
+end
+function F:ClearFocus()
+ self.focused=false
+ if focusedInput==self then focusedInput=nil end
+end
+local shiftDown=false
+function IsShiftKeyDown() return shiftDown end
 function F:HighlightText() self.highlighted=true end
 function F:StartMoving() self.moving=true end
 function F:StartSizing(direction) self.sizing=direction end
 function F:StopMovingOrSizing() self.moving=false; self.sizing=false end
 function CreateFrame(kind,name,parent,template) local f=setmetatable({scripts={},attrs={},shown=true,parent=parent,kind=kind,children={}},F); if parent then table.insert(parent.children,f) end; if template=='OptionsSliderTemplate' then f.Low=CreateFrame('FontString');f.High=CreateFrame('FontString');f.Text=CreateFrame('FontString') end; if name then _G[name]=f end; return f end
 -- Missing frame fields should be nil, not mock methods.
-local original=F.__index; F.__index=function(self,k) if k=='content' or k=='fixed' or k=='renderedTab' or k=='icon' or k=='pager' or k=='point' or k=='value' or k=='checked' or k=='w' or k=='h' or k=='Low' or k=='High' or k=='Text' then return rawget(self,k) end; return original(self,k) end
+local original=F.__index; F.__index=function(self,k) if k=='content' or k=='fixed' or k=='renderedTab' or k=='icon' or k=='pager' or k=='point' or k=='value' or k=='checked' or k=='w' or k=='h' or k=='Low' or k=='High' or k=='Text' or k=='session' then return rawget(self,k) end; return original(self,k) end
 UIParent=CreateFrame('Frame'); Minimap=CreateFrame('Frame'); GameTooltip=CreateFrame('Frame'); DEFAULT_CHAT_FRAME=CreateFrame('Frame'); SlashCmdList={}; StaticPopupDialogs={}; YES='Yes'; NO='No'; ChatFontNormal={}; function StaticPopup_Show() end
 local chat={}
 ChatTypeInfo={SYSTEM={r=1,g=1,b=0,id=19}}
@@ -96,6 +108,53 @@ leave('nameplate1'); step(3); check(not N.seen.darkblade.active,'lost state'); p
 N.add('guilds','Test Guild'); plate('nameplate2',{name='Other',guild='Test Guild',friendly=true}); check(N.seen.other.kind=='guilds','friendly guild detected'); N.add('players','Other'); check(N.seen.other.kind=='players','player precedence'); N.remove('players','other'); check(N.seen.other.kind=='guilds','fallback guild'); N.restore(); check(N.p.players.other~=nil,'undo removal')
 plate('nameplate3',{name=secret,guild='Test Guild'}); check(N.overlays.nameplate3==nil,'restricted name ignored'); units.nameplate2.name='Replacement'; check(N.validTarget(N.seen.other)==nil,'reused token rejected'); units.nameplate2.name='Other'
 inst=true; N.scan(); check(next(N.seen)==nil and next(N.overlays)==nil,'instance pause'); inst=false; N.scan(); check(N.seen.other~=nil,'resume open world')
+do
+ local started=t
+ units.target={name='Friendly',realm='Sentinel',guid='Player-55',friendly=true}
+ N.targetAction('add')
+ local row=N.seen['friendly sentinel']
+ check(row and row.active and row.id.friendly and row.token=='target','same-faction target without a plate is detected when added')
+ local historyCount=#N.p.history
+ N.eventFrame.scripts.OnUpdate(N.eventFrame,.5)
+ step(6)
+ check(row.active and row.last==t and t>started and #N.p.history==historyCount,'stationary selected target stays active after grace without additional encounter rows')
+ plate('nameplate8',units.target)
+ check(row.token=='nameplate8','visible plate supplies the observation when it exists')
+ leave('nameplate8')
+ check(row.active and row.token=='target','a disappearing nameplate hands off continuously to the selected target')
+ units.mouseover=units.target
+ units.target=nil
+ ev('PLAYER_TARGET_CHANGED')
+ step(5)
+ check(row.active and row.token=='mouseover' and row.last==t,'mouse hover also stays active without repeated hover events')
+ units.mouseover=nil
+ ev('UPDATE_MOUSEOVER_UNIT')
+ step(N.s.grace-.5)
+ check(row.active,'last observation stays active through the configured grace')
+ step(.5)
+ check(not row.active and t-row.last==N.s.grace,'loss starts at the grace threshold after all sources disappear')
+ step(N.s.lostAfter-N.s.grace)
+ check(N.seen['friendly sentinel']==nil and N.p.players['friendly sentinel'],'expiry removes only the live row')
+ N.remove('players','friendly sentinel')
+
+ local createMenu=MenuUtil.CreateContextMenu
+ local actions
+ MenuUtil.CreateContextMenu=function(_,fn)
+  actions={}
+  fn(nil,{CreateTitle=function() end,CreateDivider=function() end,
+          CreateButton=function(_,caption,callback) actions[caption]=callback end})
+ end
+ units.target={name='Darkblade',guid='Player-2'}
+ N.quickMenu(N.mini)
+ local remove=actions[N.L('removeKos')]
+ units.target={name='Darkblade',guid='Player-99'}
+ remove()
+ check(N.p.players.darkblade~=nil,'quick-menu removal is bound to the inspected player even if the new target has the same name')
+ units.target=nil
+ N.quickMenu(N.mini)
+ check(not actions[N.L('removeKos')] and not actions[N.L('addKos')] and actions[N.L('open')],'quick menu hides unavailable target actions')
+ MenuUtil.CreateContextMenu=createMenu
+end
 local exported=N.exportData(); check(exported:match('^NEMESIS1'),'export'); check(N.importData(exported)==0,'duplicate import skipped'); check(N.importData('NEMESIS1\nplayers\tNew%20Name\t2\tx')==1,'two-part Forever name accepted'); check(N.importData('NEMESIS1\nplayers\tBad%7CName\t2\tx')==nil,'invalid import rejected'); check(N.importData('NEMESIS1\nplayers\tNewname\t3\tx')==1,'valid import merged')
 for _,tab in ipairs({'overview','players','guilds','history','battles','visual','panel','alerts','general','transfer'}) do N.openMain(tab); check(N.main:IsShown(),'UI tab '..tab) end
 N.edit('players','darkblade'); check(N.editor:IsShown(),'editor opens'); N.s.scope='character'; N.switchProfile(); check(N.p.players.darkblade==nil,'separate character profile'); N.s.scope='account'; N.switchProfile(); check(N.p.players.darkblade~=nil,'account restored')
@@ -109,12 +168,20 @@ local current=N.p.players['manualtest surname']
 N.p.players['manualtest-surname']=legacy
 N.edit('players','manualtest-surname')
 editor=N.editor
-for _,child in ipairs(editor.children) do
- if child.kind=='EditBox' and child:GetText()=='legacy note' then
-  child:SetText('updated legacy note')
- elseif child.kind=='Button' and child.label:GetText()==N.L('off') then
-  child.scripts.OnClick(child)
+editor.noteInput:SetText('updated legacy note')
+do
+ local createMenu=MenuUtil.CreateContextMenu
+ local options={}
+ MenuUtil.CreateContextMenu=function(_,build)
+  build(nil,{CreateRadio=function(_,label,selected,apply,value)
+   options[label]={selected=selected,choose=function() apply(value) end}
+  end})
  end
+ local optionButton=editor.settingRows[1].button
+ optionButton.scripts.OnClick(optionButton)
+ check(options[N.L('off')].selected(),'editor exposes existing override in the dropdown')
+ options[N.L('inherit')].choose()
+ MenuUtil.CreateContextMenu=createMenu
 end
 editor.saveButton.scripts.OnClick(editor.saveButton)
 check(N.p.players['manualtest surname']==current and current.note=='' and current.priority==2,'legacy editor preserves canonical neighbor')
@@ -252,8 +319,10 @@ N.p.history={
 }
 N.openMain('history')
 check(shownText(work.fixed,N.L('historyStats'):format(2,1)) and shownText(work.scroll,'Journal Friend'),'encounter summary is fixed above scrollable rows')
+check(shownButton(work.scroll,N.L('addKos')).style=='primary','journal Add to KoS is the primary action')
 click(shownButton(work.scroll,N.L('addKos')))
 check(N.p.players['journal friend'] and #N.p.history==2 and not shownButton(work.scroll,N.L('addKos')),'adding from journal updates all matching rows')
+check(shownButton(work.scroll,N.L('removeKos')).style=='danger','journal Remove from KoS uses the destructive style')
 click(shownButton(work.scroll,N.L('removeKos')))
 check(not N.p.players['journal friend'] and #N.p.history==2 and shownButton(work.scroll,N.L('addKos')),'removing KoS from journal preserves encounters')
 click(shownButton(work.fixed,'Вернуть: Journal Friend'))
@@ -265,8 +334,94 @@ check(shownText(work.scroll,'Journal 14') and shownText(work.fixed,N.L('historyS
 
 N.p.battles={{name='Meter Candidate',stamp=time(),verified=false}}
 N.openMain('battles')
-check(shownButton(work.fixed,N.L('battleRefresh')) and shownButton(work.fixed,N.L('battlePaste')) and not shownButton(work.scroll,N.L('battleRefresh')),'recent fights controls stay above the records')
+check(shownButton(work.fixed,N.L('battleRefresh')) and shownButton(work.fixed,N.L('addCharacter')) and not shownButton(work.scroll,N.L('battleRefresh')),'recent fights controls stay above the records')
 check(shownText(work.scroll,'Meter Candidate') and shownText(work.scroll,N.L('battleCandidate')..' / '..date('%d.%m %H:%M',time())),'recent fights identify a candidate with its timestamp')
+
+do
+ N.openMain('players')
+ N.add('players','Long Note',{note=string.rep('long ',35)..'КОНЕЦ | примечания'})
+ local filter=shownSearch(work.fixed)
+ filter:SetText('конец | примечания')
+ filter.scripts.OnTextChanged(filter)
+ check(shownText(work.scroll,'Long Note / P2'),'KoS search matches punctuation and Cyrillic in long notes')
+ click(shownButton(work.fixed,N.L('clearSearch')))
+ check(filter:GetText()=='' and N.listPage.players==1 and shownButton(work.fixed,'>'),'clear search restores the first unfiltered page')
+ click(shownButton(work.scroll,N.L('removeKos')))
+ local restore=findVisible(work.fixed,function(control)
+  return type(rawget(control,'label'))=='table' and control.label:GetText():find('Вернуть:',1,true)==1
+ end)
+ check(restore~=nil,'KoS removal offers a named undo')
+ local blank=shownSearch(work.fixed)
+ blank:SetText('filtered away')
+ blank.scripts.OnTextChanged(blank)
+ click(restore)
+ check(shownSearch(work.fixed):GetText()=='' and not shownText(work.scroll,N.L('noSearchResults')),'undo reveals a restored record hidden by the filter')
+
+ N.openMain('history')
+ local show=StaticPopup_Show
+ local pending
+ StaticPopup_Show=function(which,_,_,data) pending={dialog=StaticPopupDialogs[which],data=data} end
+ click(shownButton(work.fixed,N.L('clearEncounters')))
+ local account=N.p
+ N.s.scope='character'
+ N.switchProfile()
+ N.p.history={{name='Character Encounter'}}
+ pending.dialog.OnAccept(nil,pending.data)
+ check(#N.p.history==1 and #account.history==14,'clear confirmation cannot affect a different profile')
+ N.s.scope='account'
+ N.switchProfile()
+ click(shownButton(work.fixed,N.L('clearEncounters')))
+ pending.dialog.OnAccept(nil,pending.data)
+ StaticPopup_Show=show
+ check(#N.p.history==0 and shownText(work.scroll,N.L('emptyEncounters'))
+  and rawget(shownButton(work.fixed,N.L('clearEncounters')),'enabled')==false,'clearing encounters resets pagination and disables the empty clear action')
+
+ N.openMain('battles')
+ combat=true
+ click(shownButton(work.fixed,N.L('battleRefresh')))
+ combat=false
+ check(shownText(work.fixed,N.L('battleInCombat')),'manual fight refresh explains the combat restriction')
+ N.s.battleHistory=false
+ N.refreshMain()
+ check(shownText(work.fixed,N.L('battleRecordingOff')) and rawget(shownButton(work.fixed,N.L('battleRefresh')),'enabled')==false,
+  'disabled fight recording explains why refresh is unavailable')
+ N.s.battleHistory=true
+ N.refreshMain()
+ local addKos=shownButton(work.scroll,N.L('addKos'))
+ click(addKos)
+ local fightEditor=N.editor
+ fightEditor.saveButton.scripts.OnClick(fightEditor.saveButton)
+ check(N.tab=='battles' and N.p.players['meter candidate'] and shownButton(work.scroll,N.L('editKos')),
+  'saving a fight candidate stays in the log and labels the next action as edit')
+ local battleChanged=C_DeathRecap
+ C_DeathRecap={GetRecapEvents=function() return {
+  {sourceGUID='Player-9',sourceName='Recent Rival',destGUID='Player-1',event='SPELL_DAMAGE',amount=9,timestamp=30},
+  {sourceGUID='Player-9',sourceName='Recent Rival',destGUID='Player-1',event='SWING_DAMAGE',amount=12,timestamp=20},
+ } end}
+ N.p.battles={}
+ check(N.readBattles(true)=='battleUpdated' and #N.p.battles==1 and N.p.battles[1].signature=='recap:30',
+  'recap records the latest available hit without a persisted GUID')
+ check(N.readBattles(true)=='battleNoUpdates','refreshing the same multi-hit recap is idempotent')
+ local first=N.p.battles[1]
+ first.signature='recap:Player-9:30'
+ N.sanitizeBattleLog(N.p.battles)
+ check(first.signature=='recap:30','legacy saved recap signatures drop embedded GUIDs')
+ C_DeathRecap=battleChanged
+ local priorTimer=C_Timer
+ local deferred
+ C_Timer={After=function(_,fn) deferred=fn end}
+ N.battleFrame.scripts.OnEvent(N.battleFrame,'PLAYER_DEAD')
+ N.s.scope='character'
+ N.switchProfile()
+ N.p.battles={}
+ deferred()
+ check(#N.p.battles==0,'deferred fight collection cannot write to a different profile')
+ N.s.scope='account'
+ N.switchProfile()
+ deferred()
+ check(#N.p.battles==1,'deferred fight collection expires after switching away and back')
+ C_Timer=priorTimer
+end
 
 local settings=N.settingsWindow
 click(work.switch)
@@ -308,10 +463,12 @@ N.renderPanel()
 click(enemy.lockButton)
 local header=enemy.lockButton.parent
 header.scripts.OnDragStart()
-check(N.s.locked and enemy.lockButton.label:GetText()==N.L('unlockPanel') and rawget(enemy,'moving')~=true,'panel lock prevents dragging and shows unlock action')
+check(N.s.locked and enemy.lockButton.pinLocked and enemy.lockButton.label:GetText()=='' and rawget(enemy,'moving')~=true,'pinned icon prevents dragging')
 click(enemy.lockButton)
 header.scripts.OnDragStart()
-check(not N.s.locked and enemy.moving and enemy.lockButton.label:GetText()==N.L('lockPanel'),'unlock re-enables dragging')
+check(not N.s.locked and enemy.moving and not enemy.lockButton.pinLocked,'unpinned icon re-enables dragging')
+click(enemy.closeButton)
+check(not enemy:IsShown() and not enemy.moving,'panel close hides the panel and ends dragging')
 check(work.mouseEnabled and settings.mouseEnabled and enemy.mouseEnabled,'interactive window backgrounds capture mouse input')
 
 SOUNDKIT={IG_MAINMENU_OPTION_CHECKBOX_ON=856,IG_CHARACTER_INFO_TAB=841}
@@ -327,5 +484,75 @@ N.alert({name='Test',full='sound-test'},{sound=true,soundType='soundClick'},true
 check(lastSound==856,'record sound overrides the global choice')
 N.playAlertSound('soundMenu')
 check(lastSound==8959,'unavailable sound falls back to the raid warning')
+
+do
+ N.openMain('history')
+ local workWindow=N.workWindow
+ workWindow.closeButton.parent.scripts.OnDragStart()
+ click(workWindow.closeButton)
+ check(not workWindow:IsShown() and not workWindow.moving and not NemesisEscapeWindow:IsShown(),
+       'workspace close stops dragging and dismisses the window')
+ N.openMain('general')
+ local configWindow=N.settingsWindow
+ click(configWindow.closeButton)
+ check(not configWindow:IsShown() and not workWindow:IsShown(),'settings close dismisses the active window')
+
+ N.openMain('history')
+ N.edit('players',nil,'Draft Example')
+ local form=N.editor
+ local controls=#form.children
+ check(form.nameInput.focused and form.nameInput.highlighted,'new editor focuses the prefilled name')
+ form.nameInput.scripts.OnTabPressed()
+ shiftDown=true
+ form.noteInput.scripts.OnTabPressed()
+ shiftDown=false
+ check(form.nameInput.focused and not form.noteInput.focused,'Tab and Shift-Tab cycle entry fields')
+ form.nameInput:SetText('Discard Me')
+ click(form.closeButton)
+ check(not form:IsShown() and not form.nameInput.focused and workWindow:IsShown()
+       and N.tab=='history' and not N.p.players['discard me'],'editor cross discards the draft and restores the source page')
+
+ N.edit('players',nil,'Escape From Edit')
+ form.nameInput.scripts.OnEscapePressed()
+ check(N.editor==form and #form.children==controls and not form:IsShown() and workWindow:IsShown(),
+       'editor reuses its controls and field Escape returns to the source')
+ N.edit('players')
+ NemesisEscapeWindow:Hide()
+ check(not form:IsShown() and workWindow:IsShown() and NemesisEscapeWindow:IsShown(),
+       'game Escape closes only the editor on the first press')
+ NemesisEscapeWindow:Hide()
+ check(not workWindow:IsShown(),'game Escape closes the workspace on the next press')
+
+ N.openMain('history')
+ N.edit('players',nil,'Stay Example',{stayOnPage=true})
+ click(form.saveButton)
+ check(N.p.players['stay example'] and not form:IsShown() and N.tab=='history',
+       'saving from a log keeps the user on the source page')
+ N.edit('players',nil,'Navigate Elsewhere')
+ N.openMain('general')
+ check(configWindow:IsShown() and not form:IsShown() and not workWindow:IsShown(),
+       'explicit navigation replaces the active editor without restoring the old page')
+ N.edit('players',nil,'Cancel Me')
+ click(form.cancelButton)
+ check(configWindow:IsShown() and not N.p.players['cancel me'],'Cancel returns to the settings page')
+ N.edit('players',nil,'Toggle Editor')
+ SlashCmdList.NEMESIS('')
+ check(configWindow:IsShown() and not form:IsShown(),'slash shortcut closes the editor before the workspace')
+end
+
+do
+ local added,skipped=N.importData('NEMESIS1\nplayers\tTransfer Case\t2\tnew\nplayers\tDarkblade\t3\toverwrite')
+ check(added==1 and skipped==1 and N.p.players.darkblade.note=='test','import reports duplicates and preserves existing notes')
+ check(N.importData('NEMESIS1\nplayers\tPartial Case\t2\tnew\nguilds\tBad%ZZ\t2\t')==nil
+       and not N.p.players['partial case'],'malformed import does not create partial records')
+ N.s.scope='character'
+ N.switchProfile()
+ local scoped=N.p
+ N.s.sound=false
+ StaticPopupDialogs.NEMESIS_RESET.OnAccept()
+ check(N.p==scoped and N.s.scope=='character' and N.s.sound==N.defaults.sound,'reset restores settings and keeps the selected profile')
+ N.s.scope='account'
+ N.switchProfile()
+end
 
 print('TOTAL '..checks)

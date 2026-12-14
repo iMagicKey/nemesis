@@ -1,6 +1,6 @@
 local _, N = ...
 _G.Nemesis = N
-N.version = '0.1.4-beta'
+N.version = '0.1.5-alpha'
 N.defaults = {language='auto', scope='account', mode='auto', preset='both', mark='logo', markSize=40, markOffset=12, pulse=false, markAlpha=1, activeColor={1,.32,.34}, lostColor={.49,.51,.55}, guildColor={.92,.65,.29}, friendlyColor={.75,.48,1}, panelScale=1, panelAlpha=.94, panelWidth=330, maxRows=8, locked=false, sound=true, soundType='alert', flash=false, banner=false, chat=false, lostAfter=60, grace=2, cooldown=120, globalCooldown=5, history=true, battleHistory=true, historyLimit=200, mainWidth=800, mainHeight=550, settingsWidth=800, settingsHeight=550, minimap=true, minimapAngle=215, context=true, sort='priority', position={'CENTER','CENTER',330,90}}
 local ru = {
  overview='Обзор', players='Персонажи', guilds='Гильдии', history='Журнал встреч', visual='Визуальные метки', panel='Панель врагов', alerts='Уведомления', general='Общие настройки', transfer='Импорт / экспорт', add='Добавить', remove='Удалить', edit='Редактировать', save='Сохранить', cancel='Отмена', target='Текущая цель', guild='Гильдия', name='Имя / название', note='Комментарий', priority='Приоритет (1–3)', active='Обнаружен', lost='Потерян', none='Нет записей', nearby='Враги поблизости', search='Поиск', quick='Быстро добавить цель', advanced='Добавить / изменить цель', toggle='Добавить / удалить цель', addGuild='Добавить гильдию цели', removeTarget='Удалить цель', unknown='Нет доступной цели-игрока', invalid='Некорректное имя', exists='Запись уже существует', added='Добавлено', removed='Удалено', undo='Отменить удаление', restored='Восстановлено', ru='Русский', en='English', language='Язык', scope='База', account='Общая', character='Персонаж', auto='Авто', always='Постоянно', manual='Вручную / гибрид', both='Иконка и рамка', icon='Иконка', frame='Рамка', logo='Прицел Nemesis', skull='Череп', mark='Символ', markSize='Размер иконки', markOffset='Высота иконки', markAlpha='Прозрачность метки', pulse='Пульсация', mode='Режим панели', panelScale='Масштаб панели', panelAlpha='Прозрачность панели', panelWidth='Ширина панели', maxRows='Строк на странице панели', locked='Фиксировать панель', sound='Звук', soundType='Сигнал', alert='Тревога', chime='Колокольчик', drum='Барабан', flash='Вспышка', banner='Баннер', chat='Сообщение в чате', lostAfter='Удалять потерянного через (сек.)', grace='Подтверждение потери (сек.)', cooldown='Интервал на врага (сек.)', globalCooldown='Общий интервал (сек.)', historyLimit='Максимум записей журнала', minimap='Значок миникарты', context='Меню портрета (экспериментально)', sort='Сортировка', recent='По времени', alpha='По имени', test='Тест', clear='Очистить журнал', clearConfirm='Очистить весь журнал?', reset='Сбросить настройки', resetConfirm='Сбросить настройки интерфейса?', activeColor='Цвет врага', lostColor='Цвет потерянного', guildColor='Цвет гильдии', friendlyColor='Цвет союзника', showPanel='Показать / скрыть панель', targetBlocked='Выбор цели недоступен в бою', clickTarget='ЛКМ: выбрать цель вне боя', rightEdit='ПКМ: редактировать', combat='Бой: выбор цели отключён', detectionPaused='Обнаружение приостановлено', last='Последняя встреча', export='Экспорт', import='Импорт (добавить без замены)', importOK='Импортировано', importBad='Некорректный формат импорта', inherit='По умолчанию', on='Вкл.', off='Выкл.', alertText='Обнаружен личный враг', perSound='Звук записи', perBanner='Баннер записи', perFlash='Вспышка записи', perChat='Чат записи', perMark='Метка записи', diagnostics='Диагностика', help='ЛКМ: меню / ПКМ: быстрые действия / Shift+ЛКМ: панель', open='Открыть меню', count='Записей', encounters='Встречи', noGuild='Гильдия недоступна', unsupported='Функция недоступна на этом клиенте', seconds='с назад', page='Страница', preview='Предпросмотр', profileHint='База и журнал локальны. Автоматический обмен отсутствует.', safetyHint='Только открытый мир. Недоступные данные пропускаются. Выбор цели только вне боя.', toggleHint='Горячие клавиши назначаются в меню игры: Настройки / Клавиши / Nemesis.', enemy='Враг', friendly='Союзник', instance='Вне открытого мира', contextHint='Меню портрета применяется при следующем открытии.', noMatch='Запись не найдена', copy='Скопируйте текст вручную (Ctrl+C).', activeOnly='Активные', markEnabled='Метки включены', show='Показать', hide='Скрыть'}
@@ -16,6 +16,11 @@ local uiRU={
  battleHelp='Вне боя можно обновить доступные данные о входящем уроне. Сводка смерти подтверждает игрока, а имя из счётчика нужно проверить.',
  lockPanel='Закрепить', unlockPanel='Открепить', activeProfile='База KoS: %s (%d персонажей, %d гильдий)',
  selectAll='Выделить всё', soundClick='Щелчок', soundTab='Вкладка персонажа', soundMenu='Открытие меню',
+ panelEmpty='Пока никого не обнаружено', panelClose='Скрыть панель', panelEdit='Правка', targetLost='Игрок больше не виден',
+ transferGuide='Скопируйте экспорт или замените текст кодом импорта. Импорт добавляет записи в текущую базу KoS.',
+ loadExport='Обновить экспорт', importResult='Добавлено записей: %d. Пропущено совпадений: %d.',
+ testSound='Прослушать сигнал', testAlerts='Проверить уведомления', alertsDisabled='Включите хотя бы один канал уведомлений.',
+ chooseColor='Выбрать цвет', previewFit='Уменьшено для предпросмотра',
 }
 local uiEN={
  kos='KoS', configuration='Settings', workspace='Back to lists', journals='Logs',
@@ -25,8 +30,52 @@ local uiEN={
  battleHelp='Refresh available incoming damage outside combat. A death recap confirms the player. Double-check any name from the damage meter.',
  lockPanel='Lock', unlockPanel='Unlock', activeProfile='KoS database: %s (%d characters, %d guilds)',
  selectAll='Select all', soundClick='Soft click', soundTab='Character tab', soundMenu='Open menu',
+ panelEmpty='No enemies detected yet', panelClose='Hide panel', panelEdit='Edit', targetLost='Player is no longer visible',
+ transferGuide='Copy the export or replace it with import text. Imports add entries to the active KoS database.',
+ loadExport='Refresh export', importResult='Added %d entries. Skipped %d matches.',
+ testSound='Preview sound', testAlerts='Test notifications', alertsDisabled='Enable at least one notification channel.',
+ chooseColor='Choose color', previewFit='Scaled to fit preview',
 }
 for k,v in pairs(uiRU) do ru[k]=v end; for k,v in pairs(uiEN) do en[k]=v end
+local listsRU={
+ addCharacter='Добавить персонажа', addGuildName='Добавить гильдию', clearSearch='Сбросить поиск',
+ emptyCharacters='В KoS пока нет персонажей. Нажмите «Добавить персонажа».',
+ emptyGuilds='В KoS пока нет гильдий. Нажмите «Добавить гильдию».',
+ emptyEncounters='Здесь появятся встречи с персонажами из KoS.',
+ editKos='Изменить запись KoS', previousPage='Предыдущая страница', nextPage='Следующая страница',
+ clearEncounters='Очистить встречи', clearFightLog='Очистить бои', clearJournalConfirm='Удалить все записи из журнала «%s» в текущем профиле?',
+ battleRecordingOff='Запись боёв выключена. Включите её в настройках журналов.',
+ battleInCombat='Обновите сводку после выхода из боя.', battleOutsideWorld='Обновление доступно в открытом мире.',
+ battleNoUpdates='Новых доступных записей нет.', battleUpdated='Последние бои обновлены.',
+ timeUnknown='Время неизвестно',
+}
+local listsEN={
+ addCharacter='Add character', addGuildName='Add guild', clearSearch='Clear search',
+ emptyCharacters='No characters in KoS. Choose Add character to create an entry.',
+ emptyGuilds='No guilds in KoS. Choose Add guild to create an entry.',
+ emptyEncounters='Encounters with characters from your KoS list will appear here.',
+ editKos='Edit KoS entry', previousPage='Previous page', nextPage='Next page',
+ clearEncounters='Clear encounters', clearFightLog='Clear fights', clearJournalConfirm='Delete all entries from %s in the current profile?',
+ battleRecordingOff='Fight recording is off. Enable it in Logs settings.',
+ battleInCombat='Refresh the fight log after leaving combat.', battleOutsideWorld='Refresh is available in the open world.',
+ battleNoUpdates='No new accessible fight records.', battleUpdated='Recent fights updated.',
+ timeUnknown='Time unknown',
+}
+for k,v in pairs(listsRU) do ru[k]=v end
+for k,v in pairs(listsEN) do en[k]=v end
+ru.closeWindow, en.closeWindow='Закрыть', 'Close'
+ru.editorChooseOption, en.editorChooseOption='Выбрать вариант для этой записи', 'Choose an option for this entry'
+ru.editPlayer, en.editPlayer='Изменить персонажа', 'Edit character'
+ru.addPlayer, en.addPlayer='Добавить персонажа', 'Add character'
+ru.editGuild, en.editGuild='Изменить гильдию', 'Edit guild'
+ru.addGuildEntry, en.addGuildEntry='Добавить гильдию', 'Add guild'
+ru.profileUnavailable, en.profileUnavailable='Профиль персонажа сейчас недоступен. Выбрана общая база.', 'Character profile is unavailable. The account profile is active.'
+ru.undoEmpty, en.undoEmpty='Нет удалённой записи для восстановления.', 'There is no removed entry to restore.'
+ru.targetChanged, en.targetChanged='Игрок, запись или профиль изменились. Откройте меню заново.', 'The player, entry or profile changed. Reopen the menu.'
+ru.editTarget, en.editTarget='Изменить запись цели', 'Edit target entry'
+ru.reviewTarget, en.reviewTarget='Открыть редактор для цели', 'Open editor for target'
+ru.editTargetGuild, en.editTargetGuild='Изменить запись гильдии цели', 'Edit target guild entry'
+ru.open, en.open='Открыть Nemesis', 'Open Nemesis'
 function N.copy(v) if type(v)~='table' then return v end local t={} for k,x in pairs(v) do t[k]=N.copy(x) end return t end
 function N.safe(v)
  if type(issecretvalue)=='function' then local ok,s=pcall(issecretvalue,v); if not ok or s then return false end end
@@ -50,6 +99,11 @@ function N.msg(s,system)
 end
 local upper='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; local lower='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'; local map={} for i=1,#upper,2 do map[upper:sub(i,i+1)]=lower:sub(i,i+1) end
 function N.key(s) if not N.safe(s) or type(s)~='string' then return nil end; s=s:gsub('^%s+',''):gsub('%s+$',''):gsub(' +',' '); if s=='' or #s>100 or s:find('[%c|]') then return nil end; return (s:lower():gsub('[\208\209][\128-\191]',map)) end
+function N.searchKey(value)
+ if not N.safe(value) or type(value)~='string' then return '' end
+ value=value:gsub('^%s+',''):gsub('%s+$',''):gsub('%s+',' ')
+ return (value:lower():gsub('[\208\209][\128-\191]',map))
+end
 -- Forever's UnitName returns first name and surname, not realm.
 function N.playerName(s) if not N.key(s) then return nil end; return (s:gsub('[_%-]+',' '):gsub('^%s+',''):gsub('%s+$',''):gsub(' +',' ')) end
 function N.playerKey(s) return N.key(N.playerName(s)) end
@@ -68,15 +122,45 @@ end
 function N.init()
  NemesisDB=type(NemesisDB)=='table' and NemesisDB or {}; local db=NemesisDB; db.settings=type(db.settings)=='table' and db.settings or {}; N.s=db.settings
  for k,v in pairs(N.defaults) do if type(N.s[k])~=type(v) then N.s[k]=N.copy(v) end end
- db.profiles=type(db.profiles)=='table' and db.profiles or {}; db.schema=1; N.db=db; N.profile()
+ db.profiles=type(db.profiles)=='table' and db.profiles or {}; db.schema=1; N.db=db
+ if N.sanitizeBattleLog then
+  for _,profile in pairs(db.profiles) do
+   if type(profile)=='table' and type(profile.battles)=='table' then N.sanitizeBattleLog(profile.battles) end
+  end
+ end
+ N.profile()
 end
-function N.profile()
- local id='account'; if N.s.scope=='character' then id=N.call(UnitGUID,'player') or N.key(N.call(UnitName,'player')) or 'account' end
- N.db.profiles[id]=N.db.profiles[id] or {}; N.p=N.db.profiles[id]; for _,k in ipairs({'players','guilds','history','battles'}) do if type(N.p[k])~='table' then N.p[k]={} end end
+function N.profile(loggedIn)
+ local id='account'
+ if N.s.scope=='character' then
+  local guid=N.call(UnitGUID,'player')
+  if type(guid)=='string' and guid:match('^Player%-.+') then
+   id=guid
+  else
+   -- Older clients used the player name when they could not expose the GUID.
+   local legacy=N.key(N.call(UnitName,'player'))
+   if legacy and legacy~='account' and type(N.db.profiles[legacy])=='table' then
+    id=legacy
+   elseif loggedIn or N.ready then
+    N.s.scope='account'
+    N.msg(N.L('profileUnavailable'))
+   end
+  end
+ end
+ N.db.profiles[id]=type(N.db.profiles[id])=='table' and N.db.profiles[id] or {}
+ local profile=N.db.profiles[id]
+ if N.p~=profile then
+  N.p=profile
+  N.profileGeneration=(N.profileGeneration or 0)+1
+  N.undo=nil
+ end
+ for _,k in ipairs({'players','guilds','history','battles'}) do
+  if type(profile[k])~='table' then profile[k]={} end
+ end
  -- Preserve existing KoS entries from 0.1.0, which used a hyphen for the second name.
- local migrated={}; for k,r in pairs(N.p.players) do local nk=N.playerKey(r.name or k); if nk and nk~=k then migrated[#migrated+1]={k,nk,r} end end
+ local migrated={}; for k,r in pairs(N.p.players) do local nk=type(r)=='table' and N.playerKey(r.name or k); if nk and nk~=k then migrated[#migrated+1]={k,nk,r} end end
  for _,m in ipairs(migrated) do if not N.p.players[m[2]] then m[3].name=N.playerName(m[3].name or m[1]); N.p.players[m[2]]=m[3]; N.p.players[m[1]]=nil end end
- N.undo=nil
+ return profile
 end
 function N.match(id) local r=N.p.players[id.full] or N.p.players[id.key]; if r then return r,'players' end; if id.guildKey then r=N.p.guilds[id.guildKey]; if r then return r,'guilds' end end end
 function N.add(kind,name,values,overwrite)
@@ -87,6 +171,7 @@ function N.add(kind,name,values,overwrite)
  for k,v in pairs(values or {}) do r[k]=v end
  r.name=name
  N.p[kind][key]=r
+ if N.undo and N.undo.kind==kind and N.undo.key==key then N.undo=nil end
  if existing then
   N.msg(N.L('saved')..': '..name,true)
  else
@@ -96,13 +181,53 @@ function N.add(kind,name,values,overwrite)
  if N.changed then N.changed() end
  return true
 end
-function N.remove(kind,key) local r=N.p[kind][key]; if not r then N.msg(N.L('noMatch')); return end; N.undo={kind=kind,key=key,row=r}; N.p[kind][key]=nil; N.msg(N.L('removed')..': '..r.name); if N.changed then N.changed() end end
-function N.restore() local u=N.undo; if u and not N.p[u.kind][u.key] then N.p[u.kind][u.key]=u.row; N.undo=nil; N.msg(N.L('restored')); N.changed() end end
-function N.targetAction(action)
- local id=N.identity('target'); if not id then N.msg(N.L('unknown')); return end
- local key=N.p.players[id.full] and id.full or id.key; local name=id.full~=id.key and id.name..'-'..id.realm or id.name
- if action=='edit' then N.edit('players',N.p.players[key] and key or nil,name) elseif action=='guild' then if id.guild then N.edit('guilds',id.guildKey,id.guild) else N.msg(N.L('noGuild')) end
- elseif action=='remove' or (action=='toggle' and N.p.players[key]) then N.remove('players',key) else N.add('players',name,{friendly=id.friendly}) end
+function N.remove(kind,key)
+ local r=N.p[kind][key]
+ if not r then N.msg(N.L('noMatch')); return false end
+ N.undo={kind=kind,key=key,row=r}
+ N.p[kind][key]=nil
+ N.msg(N.L('removed')..': '..r.name,true)
+ if N.changed then N.changed() end
+ return true
+end
+function N.restore()
+ local undo=N.undo
+ if not undo then N.msg(N.L('undoEmpty')); return false end
+ N.undo=nil
+ if N.p[undo.kind][undo.key] then
+  N.msg(N.L('exists'))
+  N.refreshMain()
+  return false
+ end
+ N.p[undo.kind][undo.key]=undo.row
+ N.msg(N.L('restored')..': '..undo.row.name,true)
+ N.changed()
+ return true
+end
+function N.targetAction(action,unit,expected)
+ unit=unit or 'target'
+ local id=N.identity(unit)
+ if expected then
+  if not id or N.profileGeneration~=expected.generation or id.full~=expected.name
+   or (expected.guid and N.playerGUID(unit)~=expected.guid)
+   or (action=='guild' and id.guildKey~=expected.guildKey)
+   or (action=='remove' and N.p.players[id.full]~=expected.entry) then
+   N.msg(N.L('targetChanged'))
+   return
+  end
+ elseif not id then N.msg(N.L('unknown')); return end
+ local key=id.full
+ local entry=N.p.players[key]
+ if action=='edit' then
+  N.edit('players',entry and key or nil,id.name)
+ elseif action=='guild' then
+  if id.guildKey then N.edit('guilds',N.p.guilds[id.guildKey] and id.guildKey or nil,id.guild)
+  else N.msg(N.L('noGuild')) end
+ elseif action=='remove' or (action=='toggle' and entry) then
+  N.remove('players',key)
+ else
+  N.add('players',id.name,{friendly=id.friendly})
+ end
 end
 function N.effective(r,k) local v=r and r[k]; if v==true or v==false then return v end; return N.s[k] end
 function N.color(id,kind) if kind=='guilds' then return N.s.guildColor elseif id.friendly then return N.s.friendlyColor else return N.s.activeColor end end

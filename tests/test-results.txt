@@ -41,6 +41,16 @@ PASS restricted name ignored
 PASS reused token rejected
 PASS instance pause
 PASS resume open world
+PASS same-faction target without a plate is detected when added
+PASS stationary selected target stays active after grace without additional encounter rows
+PASS visible plate supplies the observation when it exists
+PASS a disappearing nameplate hands off continuously to the selected target
+PASS mouse hover also stays active without repeated hover events
+PASS last observation stays active through the configured grace
+PASS loss starts at the grace threshold after all sources disappear
+PASS expiry removes only the live row
+PASS quick-menu removal is bound to the inspected player even if the new target has the same name
+PASS quick menu hides unavailable target actions
 PASS export
 PASS duplicate import skipped
 PASS two-part Forever name accepted
@@ -69,6 +79,7 @@ PASS no duplicate recap rows
 PASS Forever surname matches manual full name
 PASS different surname not matched
 PASS legacy hyphen normalized
+PASS editor exposes existing override in the dropdown
 PASS legacy editor preserves canonical neighbor
 PASS legacy editor saves original row
 PASS editing updates the note and restores inherited sound
@@ -97,12 +108,28 @@ PASS a new entry is revealed on its own list page
 PASS scrolling record rows leaves filters and tabs in place
 PASS note search resets pagination and filters records
 PASS encounter summary is fixed above scrollable rows
+PASS journal Add to KoS is the primary action
 PASS adding from journal updates all matching rows
+PASS journal Remove from KoS uses the destructive style
 PASS removing KoS from journal preserves encounters
 PASS journal undo refreshes KoS action
 PASS journal pages can reach all retained entries without moving the summary
 PASS recent fights controls stay above the records
 PASS recent fights identify a candidate with its timestamp
+PASS KoS search matches punctuation and Cyrillic in long notes
+PASS clear search restores the first unfiltered page
+PASS KoS removal offers a named undo
+PASS undo reveals a restored record hidden by the filter
+PASS clear confirmation cannot affect a different profile
+PASS clearing encounters resets pagination and disables the empty clear action
+PASS manual fight refresh explains the combat restriction
+PASS disabled fight recording explains why refresh is unavailable
+PASS saving a fight candidate stays in the log and labels the next action as edit
+PASS recap records the latest available hit without a persisted GUID
+PASS refreshing the same multi-hit recap is idempotent
+PASS legacy saved recap signatures drop embedded GUIDs
+PASS deferred fight collection cannot write to a different profile
+PASS deferred fight collection expires after switching away and back
 PASS settings open in a separate window
 PASS choosing character activates isolated data
 PASS active profile label reflects the switch
@@ -114,11 +141,27 @@ PASS resize starts from the bottom right corner
 PASS resizing saves independent window dimensions
 PASS transfer uses one text scroll area
 PASS select all highlights existing text without replacing it
-PASS panel lock prevents dragging and shows unlock action
-PASS unlock re-enables dragging
+PASS pinned icon prevents dragging
+PASS unpinned icon re-enables dragging
+PASS panel close hides the panel and ends dragging
 PASS interactive window backgrounds capture mouse input
 PASS sound options use available client constants
 PASS alert uses the selected sound kit
 PASS record sound overrides the global choice
 PASS unavailable sound falls back to the raid warning
-TOTAL 123
+PASS workspace close stops dragging and dismisses the window
+PASS settings close dismisses the active window
+PASS new editor focuses the prefilled name
+PASS Tab and Shift-Tab cycle entry fields
+PASS editor cross discards the draft and restores the source page
+PASS editor reuses its controls and field Escape returns to the source
+PASS game Escape closes only the editor on the first press
+PASS game Escape closes the workspace on the next press
+PASS saving from a log keeps the user on the source page
+PASS explicit navigation replaces the active editor without restoring the old page
+PASS Cancel returns to the settings page
+PASS slash shortcut closes the editor before the workspace
+PASS import reports duplicates and preserves existing notes
+PASS malformed import does not create partial records
+PASS reset restores settings and keeps the selected profile
+TOTAL 166

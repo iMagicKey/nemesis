@@ -78,26 +78,43 @@ function N.playerGUID(unit)
  local guid=N.call(UnitGUID,unit)
  if type(guid)=='string' and guid:match('^Player%-.+') then return guid end
 end
-function N.observe(token)
- if not N.openWorld() then return end
+local function observe(token,observed,t,isPlate)
  local id=N.identity(token); local r,kind; if id then r,kind=N.match(id) end
- if not r then N.clearMark(token); return end
- local t=now(); local e=N.seen[id.full]; local wasActive=e and e.active
+ if not r then if isPlate then N.clearMark(token) end; return end
+ if isPlate then N.applyMark(token,id,r,kind) end
+ -- A nameplate, then the selected target, then mouseover supplies the row.
+ -- A secondary observation must not replace the row's identity mid-scan.
+ if observed[id.full] then return end
+ observed[id.full]=true
+ local e=N.seen[id.full]; local wasActive=e and e.active
  if not e then e={}; N.seen[id.full]=e end
- e.id=id; e.guid=N.playerGUID(token); e.record=r; e.kind=kind; e.last=t; e.active=true; if token:match('^nameplate%d+$') or not e.token or not N.plate(e.token) then e.token=token end
+ e.id=id; e.guid=N.playerGUID(token); e.record=r; e.kind=kind; e.last=t; e.active=true; e.token=token
  if not wasActive then N.log(id,r,kind); N.alert(id,r) end
- if token:match('^nameplate%d+$') then N.applyMark(token,id,r,kind) end
 end
 function N.scan()
  if not N.p then return end
- local t=now(); if not N.openWorld() then for token in pairs(N.overlays) do N.clearMark(token) end; wipe(N.seen); if N.renderPanel then N.renderPanel() end; return end
- for token in pairs(N.tokens) do if N.plate(token) then N.observe(token) else N.clearMark(token) end end
+ local t=now()
+ if not N.openWorld() then
+  for token in pairs(N.overlays) do N.clearMark(token) end
+  wipe(N.seen)
+  if N.renderPanel then N.renderPanel() end
+  if N.updateOverview then N.updateOverview() end
+  return
+ end
+ local observed={}
+ for token in pairs(N.tokens) do
+  if N.plate(token) then observe(token,observed,t,true) else N.clearMark(token) end
+ end
+ -- A selected or hovered player can be accessible with no visible nameplate.
+ observe('target',observed,t,false)
+ observe('mouseover',observed,t,false)
  for key,e in pairs(N.seen) do
   local r,kind=N.match(e.id); if not r then N.seen[key]=nil else e.record=r;e.kind=kind; if t-e.last>=N.s.grace then e.active=false end; if not e.active and t-e.last>=N.s.lostAfter then N.seen[key]=nil end end
  end
  for k,v in pairs(N.lastAlert) do if t-v>math.max(600,N.s.cooldown) then N.lastAlert[k]=nil end end
  for k,v in pairs(N.lastEncounter) do if t-v>math.max(600,N.s.lostAfter) then N.lastEncounter[k]=nil end end
  if N.renderPanel then N.renderPanel() end
+ if N.updateOverview then N.updateOverview() end
 end
 function N.rows()
  local rows={}; for _,e in pairs(N.seen) do rows[#rows+1]=e end
@@ -130,11 +147,11 @@ for _,event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','PLAYER_ENTERING_WORLD','NA
 events:SetScript('OnEvent',function(_,event,unit)
  if event=='ADDON_LOADED' and unit=='Nemesis' then N.init(); return end
  if not N.p then return end
- if event=='PLAYER_LOGIN' then N.profile(); N.buildUI(); N.reseed(); N.scan(); N.registerMenus(); N.msg('v'..N.version..' / /kos')
+ if event=='PLAYER_LOGIN' then N.profile(true); N.buildUI(); N.reseed(); N.scan(); N.registerMenus(); N.msg('v'..N.version..' / /kos')
  elseif event=='PLAYER_ENTERING_WORLD' or event=='ZONE_CHANGED_NEW_AREA' then N.reseed(); wipe(N.seen); N.scan()
- elseif event=='NAME_PLATE_UNIT_ADDED' and N.safe(unit) and type(unit)=='string' then N.tokens[unit]=true; N.observe(unit); N.scan()
+ elseif event=='NAME_PLATE_UNIT_ADDED' and N.safe(unit) and type(unit)=='string' and unit:match('^nameplate%d+$') then N.tokens[unit]=true; N.scan()
  elseif event=='NAME_PLATE_UNIT_REMOVED' and N.safe(unit) and type(unit)=='string' then N.tokens[unit]=nil; N.failedMarks[unit]=nil; N.clearMark(unit); N.scan()
- elseif event=='PLAYER_TARGET_CHANGED' or event=='UPDATE_MOUSEOVER_UNIT' then N.observe(event=='PLAYER_TARGET_CHANGED' and 'target' or 'mouseover'); N.scan()
+ elseif event=='PLAYER_TARGET_CHANGED' or event=='UPDATE_MOUSEOVER_UNIT' then N.scan()
  elseif event=='PLAYER_REGEN_DISABLED' or event=='PLAYER_REGEN_ENABLED' then N.scan() end
 end)
 local elapsed=0; events:SetScript('OnUpdate',function(_,dt) if not N.ready then return end; elapsed=elapsed+dt; if elapsed>=.5 then elapsed=0; N.scan() end end)

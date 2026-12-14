@@ -8,8 +8,8 @@ Run from repository root:
 
     for f in Nemesis/*.lua; do luac5.4 -p "$f" || exit 1; done
     (cd Nemesis && lua5.4 ../tests/mock.lua)
-    python3 scripts/package.py --expected-version 0.1.4-beta
-    python3 scripts/publish.py --version 0.1.4-beta --channel beta --game-version 1.60.1 --dry-run
+    python3 scripts/package.py --expected-version 0.1.5-alpha
+    python3 scripts/publish.py --version 0.1.5-alpha --channel beta --game-version 1.60.1 --dry-run
 
 Alternative mock execution: (cd Nemesis && python3 ../tests/run_lua.py ../tests/mock.lua).
 

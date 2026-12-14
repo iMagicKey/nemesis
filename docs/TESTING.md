@@ -60,3 +60,15 @@ Close the client and back up `WTF/Account/<account>/SavedVariables/Nemesis.lua` 
 | Panel and alerts | Lock the panel, attempt to drag, then unlock and move it. Preview every offered sound, check Master volume, test a per-entry override and confirm an encounter respects sound enable and cooldown settings. Repeat the out-of-combat and combat targeting checks from #2. |
 
 Keep issues #9, #10 and #11 open until their client results are recorded. The owner requested distribution through CurseForge on 2026-12-14 so they can perform these client checks from the Beta channel. No new in-game result has been reported.
+
+## 0.1.5-alpha interface and detection review (2026-12-14)
+
+| Scenario | Pass condition in WoW Forever |
+| --- | --- |
+| Same-faction target without friendly nameplates | Select a nearby same-faction player with a two-part name, add them to KoS and wait at least ten seconds. The row stays active. Turn nameplates on and off while holding the target. After clearing the target and moving the cursor away, the row goes gray after the configured grace period and expires after the retention period. Repeat alongside an accessible enemy and in an instance. |
+| Window controls | Close the workspace and Settings with × and Esc. Open the editor from KoS, a journal, the minimap and the nearby panel. Verify Cancel and × discard the draft, Esc works while typing, Enter saves valid values, and focus returns to the expected window. Try closing mid-drag and at two UI scales in RU and EN. |
+| Action hierarchy | In a journal, compare the filled Add to KoS button, the destructive Remove button and the neutral editing action. Verify undo restores the chosen player and leaves encounter history intact. Inspect tooltips on the pushpin, close and pagination controls. |
+| Nearby panel | Confirm the pin changes orientation when locked, dragging is disabled only while locked, and the close control hides the current panel. Verify rows and page buttons at the minimum width. Repeat the earlier out-of-combat targeting checks. |
+| Profile and transfer | Preview an alert with channels off and on, paste a malformed import, and retry with valid data. Check added and skipped counts. Open a journal clear prompt and switch profiles before confirming. Verify the other profile remains intact. |
+
+The Alpha channel carries these changes while the live checks are pending. Lua mock results are recorded in the installation ZIP.
