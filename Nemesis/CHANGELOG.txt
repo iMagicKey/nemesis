@@ -1,3 +1,10 @@
+0.1.4-beta — interface regression candidate
+- Combine character and guild KoS lists into two tabs with search by name or note, add/edit/remove and named undo. Reveal a new entry after saving and confirm the addition locally in system chat.
+- Separate the workspace and settings, save their individual sizes, and keep list and journal controls outside the scrolling area. Capture clicks on interactive window backgrounds.
+- Show encounter counts and add or remove a character from KoS in the encounter log. Keep recent fight controls fixed and label available damage sources.
+- Add a lock button to the enemy panel; show the current profile and let players select languages from a dropdown.
+- Use Select all for transfer text; add built-in alert sound choices where the client exposes them. Replace unsupported decorative separators in headers and rows.
+
 0.1.3-beta — target verification candidate
 - Recheck the observed player's accessible identifier before a nearby-row click can select a target. Reject recycled tokens that now identify another player with the same name.
 - Keep marks and rows available when the game hides the identifier. Use the nameplate directly in that case.

@@ -35,10 +35,36 @@ function N.applyMark(token,id,r,kind)
  end)
  if not ok then diagnostic('marker'); N.failedMarks[token]=true; N.clearMark(token) end
 end
+local alertSounds={
+ {'alert',8959}, {'chime',12867}, {'drum',8174},
+ {'soundClick','IG_MAINMENU_OPTION_CHECKBOX_ON'},
+ {'soundTab','IG_CHARACTER_INFO_TAB'},
+ {'soundMenu','IG_MAINMENU_OPEN'},
+}
+local function soundID(value)
+ if type(value)=='string' then value=SOUNDKIT and SOUNDKIT[value] end
+ if N.safe(value) and type(value)=='number' then return value end
+end
+function N.soundChoices()
+ local choices={}
+ for _,sound in ipairs(alertSounds) do
+  if soundID(sound[2]) then choices[#choices+1]=sound[1] end
+ end
+ return choices
+end
+function N.playAlertSound(key)
+ local fallback=soundID('RAID_WARNING') or 8959
+ local selected
+ for _,sound in ipairs(alertSounds) do
+  if sound[1]==key then selected=soundID(sound[2]); break end
+ end
+ local id=selected or fallback
+ if not N.call(PlaySound,id,'Master') and id~=fallback then N.call(PlaySound,fallback,'Master') end
+end
 function N.alert(id,r,force)
  if not (N.effective(r,'sound') or N.effective(r,'chat') or N.effective(r,'banner') or N.effective(r,'flash')) then return end
  local t=now(); local key=id.full; if not force then if t-(N.lastAlert[key] or -1e9)<N.s.cooldown or t-N.lastGlobal<N.s.globalCooldown then return end; N.lastAlert[key]=t; N.lastGlobal=t end
- if N.effective(r,'sound') then local sounds={alert=8959,chime=12867,drum=8174}; if not N.call(PlaySound,sounds[r.soundType or N.s.soundType] or 8959,'Master') then N.call(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959,'Master') end end
+ if N.effective(r,'sound') then N.playAlertSound(r.soundType or N.s.soundType) end
  if N.effective(r,'chat') then N.msg(N.L('alertText')..': '..id.name) end
  if N.notify and (N.effective(r,'banner') or N.effective(r,'flash')) then N.notify(id,r) end
 end
@@ -104,7 +130,7 @@ for _,event in ipairs({'ADDON_LOADED','PLAYER_LOGIN','PLAYER_ENTERING_WORLD','NA
 events:SetScript('OnEvent',function(_,event,unit)
  if event=='ADDON_LOADED' and unit=='Nemesis' then N.init(); return end
  if not N.p then return end
- if event=='PLAYER_LOGIN' then N.profile(); N.buildUI(); N.reseed(); N.scan(); N.registerMenus(); N.msg('v'..N.version..' • /kos')
+ if event=='PLAYER_LOGIN' then N.profile(); N.buildUI(); N.reseed(); N.scan(); N.registerMenus(); N.msg('v'..N.version..' / /kos')
  elseif event=='PLAYER_ENTERING_WORLD' or event=='ZONE_CHANGED_NEW_AREA' then N.reseed(); wipe(N.seen); N.scan()
  elseif event=='NAME_PLATE_UNIT_ADDED' and N.safe(unit) and type(unit)=='string' then N.tokens[unit]=true; N.observe(unit); N.scan()
  elseif event=='NAME_PLATE_UNIT_REMOVED' and N.safe(unit) and type(unit)=='string' then N.tokens[unit]=nil; N.failedMarks[unit]=nil; N.clearMark(unit); N.scan()
