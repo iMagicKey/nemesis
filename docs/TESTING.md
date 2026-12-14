@@ -59,4 +59,4 @@ Close the client and back up `WTF/Account/<account>/SavedVariables/Nemesis.lua` 
 | Settings and transfer | Verify the active profile and language dropdown. Switch to a character profile and back without mixing data. Confirm Select all preserves the text and only the text area scrolls. |
 | Panel and alerts | Lock the panel, attempt to drag, then unlock and move it. Preview every offered sound, check Master volume, test a per-entry override and confirm an encounter respects sound enable and cooldown settings. Repeat the out-of-combat and combat targeting checks from #2. |
 
-Keep issues #9, #10 and #11 open until their client results are recorded. The candidate ZIP is for owner validation before CurseForge publication.
+Keep issues #9, #10 and #11 open until their client results are recorded. The owner requested distribution through CurseForge on 2026-12-14 so they can perform these client checks from the Beta channel. No new in-game result has been reported.
