@@ -30,6 +30,9 @@ On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge
 | 2026-12-14 | 0.1.3-beta | Beta | [`7f51289`](https://github.com/iMagicKey/nemesis/commit/7f51289bc9625bd1406232b158562ba0d1a0ead8) | [10301079](https://authors.curseforge.com/#/projects/1872209/files/10301079) | Upload accepted by CurseForge. Moderation unconfirmed. |
 | 2026-12-14 | 0.1.4-beta | Beta | [`903f789`](https://github.com/iMagicKey/nemesis/commit/903f78959603e6837db69bafab284a38bf005713) | [10301906](https://authors.curseforge.com/#/projects/1872209/files/10301906) | Upload accepted by CurseForge. Public availability unconfirmed. |
 | 2026-12-14 | 0.1.5-alpha | Alpha | [`3c3016d`](https://github.com/iMagicKey/nemesis/commit/3c3016d347dda15e6d7ed34f6fc7ebc26366895d) | [10306601](https://authors.curseforge.com/#/projects/1872209/files/10306601) | Upload accepted by CurseForge. Moderation unconfirmed. |
+| 2026-12-15 | 0.1.6-alpha | Alpha | [`30c77a2`](https://github.com/iMagicKey/nemesis/commit/30c77a29c7c756a5e0d1a751fb80ed6ec6984b3a) | [10313055](https://authors.curseforge.com/#/projects/1872209/files/10313055) | Upload accepted by CurseForge. Moderation unconfirmed. |
+
+The [0.1.6-alpha publish run](https://github.com/iMagicKey/nemesis/actions/runs/49397152232) passed 176 Lua mock checks and uploaded the Forever 1.60.1 ZIP. The [live client checks](TESTING.md#016-alpha-follow-up-2026-12-15) remain open.
 
 The [0.1.5-alpha publish run](https://github.com/iMagicKey/nemesis/actions/runs/49336216188) passed 166 Lua mock checks and uploaded the Forever 1.60.1 ZIP. The Alpha channel carries the window and detection changes while the [client checks](TESTING.md#015-alpha-interface-and-detection-review-2026-12-14) are pending.
 
