@@ -40,7 +40,27 @@ function N.buildPanel()
   local r=frame(f,310,36,panel); r:EnableMouse(true); r.name=text(r,'',13); r.name:SetPoint('TOPLEFT',12,-5); r.detail=text(r,'',10,muted); r.detail:SetPoint('BOTTOMLEFT',12,5); r.state=text(r,'',10); r.state:SetPoint('RIGHT',-36,0)
   local ok,b=pcall(button,r,'+',25,26,nil,'InsecureActionButtonTemplate'); if ok then
    r.target=b; b:ClearAllPoints(); b:SetAllPoints(r); b:SetFrameLevel(r:GetFrameLevel()+5); b:EnableMouse(true); b.label:SetText(''); if b.GetRegions then local regions={b:GetRegions()}; for _,region in ipairs(regions) do if region~=b.label and region.GetObjectType and region:GetObjectType()=='Texture' then region:Hide() end end end
-   b:RegisterForClicks('LeftButtonUp','RightButtonUp'); b:SetAttribute('useOnKeyDown',false); b:SetScript('PreClick',function(self,mouse) if N.combat() then return end; local token=mouse=='LeftButton' and not r.demo and N.validTarget(r.entry) or nil; self.expected=token and r.entry.id.full or nil; self:SetAttribute('type',token and 'target' or nil); self:SetAttribute('unit',token); if mouse=='LeftButton' and not token and not r.demo then N.msg(L('targetUnavailable')) end end); b:SetScript('PostClick',function(self) if not N.combat() then self:SetAttribute('type',nil); self:SetAttribute('unit',nil); local expected=self.expected; self.expected=nil; if expected then local id=N.identity('target'); if not id or id.full~=expected then N.errors.targetFailed=(N.errors.targetFailed or 0)+1; N.msg(L('targetFailed')) end end end end)
+   b:RegisterForClicks('LeftButtonUp','RightButtonUp')
+   b:SetAttribute('useOnKeyDown',false)
+   b:SetScript('PreClick',function(self,mouse)
+    if N.combat() then return end
+    local token=mouse=='LeftButton' and not r.demo and N.validTarget(r.entry) or nil
+    self.expectedGUID=token and r.entry.guid or nil
+    self:SetAttribute('type',token and 'target' or nil)
+    self:SetAttribute('unit',token)
+    if mouse=='LeftButton' and not token and not r.demo then N.msg(L('targetUnavailable')) end
+   end)
+   b:SetScript('PostClick',function(self)
+    local expected=self.expectedGUID
+    self.expectedGUID=nil
+    if N.combat() then return end
+    self:SetAttribute('type',nil)
+    self:SetAttribute('unit',nil)
+    if expected and N.playerGUID('target')~=expected then
+     N.errors.targetFailed=(N.errors.targetFailed or 0)+1
+     N.msg(L('targetFailed'))
+    end
+   end)
    b:HookScript('OnClick',function(_,mouse) if mouse=='RightButton' and r.entry and not r.demo then N.edit(r.entry.kind,r.entry.kind=='players' and (N.p.players[r.entry.id.full] and r.entry.id.full or r.entry.id.key) or r.entry.id.guildKey) end end)
    b:SetScript('OnEnter',function(self) if r.entry then tip(self,{r.entry.id.name,N.combat() and L('targetBlocked') or L('clickTarget'),L('rightEdit'),r.entry.record.note or ''}) end end); b:SetScript('OnLeave',function() GameTooltip:Hide() end)
   else r:SetScript('OnMouseUp',function(_,mouse) if mouse=='RightButton' and r.entry and not r.demo then N.edit(r.entry.kind,r.entry.kind=='players' and (N.p.players[r.entry.id.full] and r.entry.id.full or r.entry.id.key) or r.entry.id.guildKey) end end) end

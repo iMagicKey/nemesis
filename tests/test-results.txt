@@ -16,6 +16,19 @@ PASS target attributes cleared after click
 PASS right click does not target
 PASS pending spell blocks target
 PASS held item blocks target
+PASS reused token with identical name cannot target a different GUID
+PASS same-name fallback unit is rejected
+PASS same GUID can use a different accessible unit token
+PASS inaccessible or invalid player GUID blocks targeting
+PASS inaccessible or invalid player GUID blocks targeting
+PASS inaccessible or invalid player GUID blocks targeting
+PASS missing current GUID blocks targeting
+PASS marker and row remain available without a GUID
+PASS missing observed GUID blocks targeting until refreshed
+PASS accessible observed GUID restores targeting eligibility
+PASS target GUID is not saved
+PASS post-click diagnostics catch a different same-name player
+PASS post-click diagnostics accept the same player
 PASS lost state
 PASS reappearance suppressed
 PASS expiry + hide
@@ -68,4 +81,4 @@ PASS English full name saved by Enter
 PASS Russian full name saved by button
 PASS editor cannot save into a different profile
 PASS blocked cross-profile save preserves original profile
-TOTAL 70
+TOTAL 83

@@ -2,7 +2,7 @@
 ## Title: Nemesis | Personal PvP Assistant
 ## Notes: Personal KoS list and permitted open-world nameplate alerts.
 ## Author: Nemesis
-## Version: 0.1.2-alpha
+## Version: 0.1.3-beta
 ## SavedVariables: NemesisDB
 ## IconTexture: Interface\AddOns\Nemesis\Media\Logo
 Core.lua

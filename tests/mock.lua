@@ -35,9 +35,43 @@ local checks=0; local function check(x,label) assert(x,label); checks=checks+1; 
 ev('ADDON_LOADED','Nemesis'); ev('PLAYER_LOGIN'); check(N.ready,'login builds UI')
 check(N.key(' ТЕСТЁЖ ')==N.key('тестёж'),'Cyrillic case normalization'); check(N.key(secret)==nil,'secret name ignored')
 check(N.add('players','Darkblade',{note='test'}),'add player'); check(not N.add('players','darkblade'),'case-insensitive duplicate')
-plate('nameplate1',{name='Darkblade'}); check(N.seen.darkblade.active,'plate detection'); check(N.overlays.nameplate1~=nil,'marker allocated'); check(sounds==1,'one sound'); check(#N.p.history==1,'one history record'); check(N.enemyPanel:IsShown(),'auto panel visible')
+plate('nameplate1',{name='Darkblade',guid='Player-2'}); check(N.seen.darkblade.active,'plate detection'); check(N.overlays.nameplate1~=nil,'marker allocated'); check(sounds==1,'one sound'); check(#N.p.history==1,'one history record'); check(N.enemyPanel:IsShown(),'auto panel visible')
 step(1); check(sounds==1,'no repeat while active'); check(N.validTarget(N.seen.darkblade)=='nameplate1','target verified'); combat=true; check(N.validTarget(N.seen.darkblade)==nil,'combat blocks target'); combat=false
 local rb=N.enemyPanel.rows[1].target; rb.scripts.PreClick(rb,'LeftButton'); check(rb.attrs.type=='target' and rb.attrs.unit=='nameplate1','click prepares target only'); rb.scripts.PostClick(rb); check(rb.attrs.type==nil,'target attributes cleared after click'); rb.scripts.PreClick(rb,'RightButton'); check(rb.attrs.type==nil,'right click does not target'); targeting=true; check(N.validTarget(N.seen.darkblade)==nil,'pending spell blocks target'); targeting=false; cursorItem=true; check(N.validTarget(N.seen.darkblade)==nil,'held item blocks target'); cursorItem=false
+
+local observed=N.seen.darkblade
+units.nameplate1.guid='Player-99'
+rb.scripts.PreClick(rb,'LeftButton')
+check(rb.attrs.type==nil and rb.attrs.unit==nil,'reused token with identical name cannot target a different GUID')
+units.mouseover={name='Darkblade',guid='Player-88'}
+check(N.validTarget(observed)==nil,'same-name fallback unit is rejected')
+units.mouseover.guid='Player-2'
+check(N.validTarget(observed)=='mouseover','same GUID can use a different accessible unit token')
+units.mouseover=nil
+for _,guid in ipairs({secret, '', 'Creature-2'}) do
+ units.nameplate1.guid=guid
+ check(N.validTarget(observed)==nil,'inaccessible or invalid player GUID blocks targeting')
+end
+units.nameplate1.guid=nil
+check(N.validTarget(observed)==nil,'missing current GUID blocks targeting')
+N.scan()
+check(N.overlays.nameplate1~=nil and N.seen.darkblade.active,'marker and row remain available without a GUID')
+units.nameplate1.guid='Player-2'
+check(N.validTarget(observed)==nil,'missing observed GUID blocks targeting until refreshed')
+N.scan()
+check(N.validTarget(observed)=='nameplate1','accessible observed GUID restores targeting eligibility')
+check(N.p.players.darkblade.guid==nil and N.p.history[1].guid==nil,'target GUID is not saved')
+
+local failures=N.errors.targetFailed
+rb.scripts.PreClick(rb,'LeftButton')
+units.target={name='Darkblade',guid='Player-99'}
+rb.scripts.PostClick(rb)
+check(N.errors.targetFailed==failures+1,'post-click diagnostics catch a different same-name player')
+rb.scripts.PreClick(rb,'LeftButton')
+units.target.guid='Player-2'
+rb.scripts.PostClick(rb)
+check(N.errors.targetFailed==failures+1,'post-click diagnostics accept the same player')
+units.target=nil
 leave('nameplate1'); step(3); check(not N.seen.darkblade.active,'lost state'); plate('nameplate1',{name='Darkblade'}); check(N.seen.darkblade.active and sounds==1,'reappearance suppressed'); leave('nameplate1'); step(61); check(N.seen.darkblade==nil and not N.enemyPanel:IsShown(),'expiry + hide'); check(N.p.players.darkblade~=nil,'persistent KoS not removed')
 N.add('guilds','Test Guild'); plate('nameplate2',{name='Other',guild='Test Guild',friendly=true}); check(N.seen.other.kind=='guilds','friendly guild detected'); N.add('players','Other'); check(N.seen.other.kind=='players','player precedence'); N.remove('players','other'); check(N.seen.other.kind=='guilds','fallback guild'); N.restore(); check(N.p.players.other~=nil,'undo removal')
 plate('nameplate3',{name=secret,guild='Test Guild'}); check(N.overlays.nameplate3==nil,'restricted name ignored'); units.nameplate2.name='Replacement'; check(N.validTarget(N.seen.other)==nil,'reused token rejected'); units.nameplate2.name='Other'

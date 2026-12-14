@@ -48,13 +48,17 @@ function N.log(id,r,kind)
  local entry={name=id.name,full=id.full,guild=id.guild,kind=kind,stamp=time(),zone=N.call(GetRealZoneText) or '',note=r.note or ''}; table.insert(N.p.history,1,entry); while #N.p.history>N.s.historyLimit do table.remove(N.p.history) end
  r.last=entry.stamp; r.zone=entry.zone
 end
+function N.playerGUID(unit)
+ local guid=N.call(UnitGUID,unit)
+ if type(guid)=='string' and guid:match('^Player%-.+') then return guid end
+end
 function N.observe(token)
  if not N.openWorld() then return end
  local id=N.identity(token); local r,kind; if id then r,kind=N.match(id) end
  if not r then N.clearMark(token); return end
  local t=now(); local e=N.seen[id.full]; local wasActive=e and e.active
  if not e then e={}; N.seen[id.full]=e end
- e.id=id; e.record=r; e.kind=kind; e.last=t; e.active=true; if token:match('^nameplate%d+$') or not e.token or not N.plate(e.token) then e.token=token end
+ e.id=id; e.guid=N.playerGUID(token); e.record=r; e.kind=kind; e.last=t; e.active=true; if token:match('^nameplate%d+$') or not e.token or not N.plate(e.token) then e.token=token end
  if not wasActive then N.log(id,r,kind); N.alert(id,r) end
  if token:match('^nameplate%d+$') then N.applyMark(token,id,r,kind) end
 end
@@ -74,12 +78,14 @@ function N.rows()
  table.sort(rows,function(a,b) if a.active~=b.active then return a.active end; if N.s.sort=='priority' and (a.record.priority or 2)~=(b.record.priority or 2) then return (a.record.priority or 2)>(b.record.priority or 2) end; if N.s.sort=='recent' and a.last~=b.last then return a.last>b.last end; return a.id.full<b.id.full end); return rows
 end
 function N.validTarget(e)
- if not e or not e.active or N.combat() or not N.openWorld() then return nil end
+ if not e or not e.active or not e.guid or N.combat() or not N.openWorld() then return nil end
  -- Blizzard's target action can also complete spell/item targeting. Never do so here.
  if type(SpellIsTargeting)=='function' and N.call(SpellIsTargeting)~=false then return nil end
  if type(CursorHasItem)=='function' and N.call(CursorHasItem)~=false then return nil end
  local function verified(token)
-  local id=N.identity(token); return id and id.full==e.id.full and N.match(id) and (not token:match('^nameplate%d+$') or N.plate(token))
+  if N.playerGUID(token)~=e.guid then return false end
+  local id=N.identity(token)
+  return id and id.full==e.id.full and N.match(id)==e.record and (not token:match('^nameplate%d+$') or N.plate(token))
  end
  if e.token and verified(e.token) then return e.token end
  for token in pairs(N.tokens) do if verified(token) then return token end end
