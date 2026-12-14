@@ -1,5 +1,9 @@
 name: Publish CurseForge
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/curseforge-releases/*.json'
   workflow_dispatch:
     inputs:
       version:
@@ -39,7 +43,7 @@ jobs:
       - name: Require main and explicit release approval
         shell: bash
         env:
-          APPROVED: ${{ inputs.approved }}
+          APPROVED: ${{ github.event_name == 'push' || inputs.approved }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
@@ -47,6 +51,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Validate committed release request
+        if: github.event_name == 'push'
+        id: request
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: python3 scripts/release_request.py
       - name: Install Lua 5.4
         run: sudo apt-get update && sudo apt-get install -y lua5.4
       - name: Syntax check and mock suite
@@ -57,9 +68,9 @@ jobs:
           (cd Nemesis && lua5.4 ../tests/mock.lua)
       - name: Build and verify release metadata (no network)
         env:
-          VERSION: ${{ inputs.version }}
-          CHANNEL: ${{ inputs.channel }}
-          GAME_VERSION: ${{ inputs.game_version }}
+          VERSION: ${{ steps.request.outputs.version || inputs.version }}
+          CHANNEL: ${{ steps.request.outputs.channel || inputs.channel }}
+          GAME_VERSION: ${{ steps.request.outputs.game_version || inputs.game_version }}
         run: python3 scripts/publish.py --version "$VERSION" --channel "$CHANNEL" --game-version "$GAME_VERSION" --dry-run
       - uses: actions/upload-artifact@v4
         with:
@@ -72,7 +83,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID || secrets.CF_PROJECT_ID }}
           CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID || secrets.CF_GAME_VERSION_ID }}
-          VERSION: ${{ inputs.version }}
-          CHANNEL: ${{ inputs.channel }}
-          GAME_VERSION: ${{ inputs.game_version }}
+          VERSION: ${{ steps.request.outputs.version || inputs.version }}
+          CHANNEL: ${{ steps.request.outputs.channel || inputs.channel }}
+          GAME_VERSION: ${{ steps.request.outputs.game_version || inputs.game_version }}
         run: python3 scripts/publish.py --version "$VERSION" --channel "$CHANNEL" --game-version "$GAME_VERSION"

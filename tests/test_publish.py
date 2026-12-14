@@ -1,9 +1,12 @@
+import json
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from publish import resolve_game_version
+from release_request import read_request, release_request
 
 
 class GameVersionTests(unittest.TestCase):
@@ -31,3 +34,31 @@ class GameVersionTests(unittest.TestCase):
     def test_malformed_response_is_rejected(self):
         with self.assertRaises(SystemExit):
             resolve_game_version({"error": "invalid"}, "1.60.1")
+
+
+class ReleaseRequestTests(unittest.TestCase):
+    def test_only_a_new_request_for_the_current_version_is_accepted(self):
+        relative = ".github/curseforge-releases/0.1.3-beta.json"
+        request = release_request([f"A\t{relative}"], "0.1.3-beta")
+        self.assertTrue(request.as_posix().endswith(relative))
+
+        rejected = [
+            [f"M\t{relative}"],
+            [f"A\t{relative}", "M\tNemesis/UI.lua"],
+            ["A\t.github/curseforge-releases/0.1.4-beta.json"],
+        ]
+        for changes in rejected:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                release_request(changes, "0.1.3-beta")
+
+    def test_approval_and_single_line_inputs(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "request.json"
+            request = {"approved": True, "channel": "beta", "game_version": "1.60.1"}
+            path.write_text(json.dumps(request), encoding="utf-8")
+            self.assertEqual(read_request(path), ("beta", "1.60.1"))
+
+            for overrides in [{"approved": "true"}, {"channel": "nightly"}, {"game_version": "1.60.1\nchannel=release"}]:
+                with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                    path.write_text(json.dumps(request | overrides), encoding="utf-8")
+                    read_request(path)
