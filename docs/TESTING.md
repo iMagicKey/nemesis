@@ -43,3 +43,20 @@ The report did not include the exact client build or enabled addon list. Keep th
 
 ## Release gate
 Critical Save and targeting regression must be addressed and verified (or limitations explicitly accepted by owner), safety tests green, no known severe UI errors. Keep Alpha until verified. Update this document with version, date, exact observed result, not guesses.
+
+## 0.1.4-beta candidate (2026-12-14)
+
+The Lua suite checks the real addon's callbacks with mocked frames and saved data. It covers saving through a stale filter, named undo, list pagination, the encounter journal, profile isolation, language selection, resize persistence, transfer text, panel lock and sound selection. The GitHub Actions CI also checks Lua syntax, release metadata and the installation ZIP. Layout, hit detection, audio playback and interoperability require the Forever client.
+
+Close the client and back up `WTF/Account/<account>/SavedVariables/Nemesis.lua` before upgrading. In Forever, enable Lua errors (`/console scriptErrors 1`) and `/reload`. Test with Nemesis alone first, then with both EllesmereUI and Details! enabled. Record the client build, UI scale, addon versions, first error and `/kos debug` output. Use test names or redact private names in screenshots.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| [#9](https://github.com/iMagicKey/nemesis/issues/9) NPC click-through | Put the work window, Settings, editor and enemy panel over an interactable NPC. Click the backgrounds and use several controls. The NPC does not receive those clicks. Click the NPC outside the addon and confirm dialogue still works. |
+| [#10](https://github.com/iMagicKey/nemesis/issues/10) Saved character and guild | In RU and EN, apply a filter that excludes a new name. Add a character with a two-part name and a guild. Each appears immediately in its own tab and posts one system confirmation. Edit a note and override, search by name and note, delete, use named undo, relog and check persistence. |
+| [#11](https://github.com/iMagicKey/nemesis/issues/11) Scrolling and resizing | Add enough records for multiple pages, use the wheel over the rows and move between pages. Tabs, filters and footer stay in place. Resize both windows at two UI scales; check for clipping at the minimum size and reload to verify the two sizes. |
+| Journals | Scroll encounter rows, add then remove a character from KoS, and confirm statistics and logged encounters stay intact. Check recent fights with and without accessible data. Verify candidate labeling, fixed controls and manual entry. Check RU titles and rows for missing glyphs. |
+| Settings and transfer | Verify the active profile and language dropdown. Switch to a character profile and back without mixing data. Confirm Select all preserves the text and only the text area scrolls. |
+| Panel and alerts | Lock the panel, attempt to drag, then unlock and move it. Preview every offered sound, check Master volume, test a per-entry override and confirm an encounter respects sound enable and cooldown settings. Repeat the out-of-combat and combat targeting checks from #2. |
+
+Keep issues #9, #10 and #11 open until their client results are recorded. The owner requested distribution through CurseForge on 2026-12-14 so they can perform these client checks from the Beta channel. No new in-game result has been reported.

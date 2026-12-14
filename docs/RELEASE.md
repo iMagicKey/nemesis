@@ -7,7 +7,7 @@
 4. Submit initial reviewed Beta/Release once critical fixes verified; Alpha-only projects may not appear in client. Check current moderation requirements. Do not publish unverified build as stable. Select Alpha release channel in CurseForge App after project approval to receive test builds.
 
 ## Automated release procedure
-- Check CI, docs/TESTING.md and the owner's approval for the exact version. Use Actions → Publish CurseForge → Run workflow on main with the approved version, channel and game version, or add a release request on main as described below. Each approved release uses one of these routes.
+- Check CI, docs/TESTING.md and the owner's current release authorization. Use Actions → Publish CurseForge → Run workflow on main with the approved version, channel and game version, or add a release request on main as described below. Each approved release uses one of these routes.
 - To request a release from GitHub without the Actions UI, push a single commit that only adds `.github/curseforge-releases/<version>.json`. Use the version already present in the TOC and Core, with JSON such as `{"approved": true, "channel": "beta", "game_version": "1.60.1"}`. Keep old requests in Git and check the Author Portal before any manual retry. Changing an existing request or bundling it with source edits fails validation. Ordinary pushes and PRs run CI/build only.
 - Check artifact, version matches TOC and source, top-level Nemesis folder, exact game version, changelog, no secrets or SavedVariables.
 - Workflow uses the official author Upload API: multipart metadata JSON + file, X-Api-Token, POST https://wow.curseforge.com/api/projects/{projectId}/upload-file. On success save returned file ID and verify in Author Portal. Upload success is not moderation approval. Do not automatically retry uncertain POSTs: inspect portal first to avoid duplicate releases.
@@ -17,6 +17,10 @@
 Official docs: https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api
 Project portal: https://authors.curseforge.com/
 Repository: https://github.com/iMagicKey/nemesis
+
+## Distribution policy
+
+On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge. Publish each new packaged version there using its intended channel after the release checks pass. Use Beta for the current interface test builds and record client checks separately. General development pushes continue to run CI without creating a release.
 
 ## Upload history
 

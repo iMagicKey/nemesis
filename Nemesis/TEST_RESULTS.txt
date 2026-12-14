@@ -1,4 +1,4 @@
-Nemesis 0.1.3-beta — mocked game API, Lua 5.4. No live WoW client was used.
+Nemesis 0.1.4-beta — mocked game API, Lua 5.4. No live WoW client was used.
 PASS login builds UI
 PASS Cyrillic case normalization
 PASS secret name ignored
@@ -82,4 +82,44 @@ PASS English full name saved by Enter
 PASS Russian full name saved by button
 PASS editor cannot save into a different profile
 PASS blocked cross-profile save preserves original profile
-TOTAL 83
+PASS new character appears after save even with a previous filter
+PASS character addition writes one localized system confirmation
+PASS character search is outside the scroll frame
+PASS undo is hidden before a removal
+PASS character search accepts a legacy separator
+PASS filter empty state differs from an empty list
+PASS undo identifies the removed character
+PASS guilds show their own controls outside scrolling
+PASS new guild appears after save even with a previous filter
+PASS guild addition writes one localized system confirmation
+PASS KoS switches between characters and guilds in the same window
+PASS named undo restores the correct character once
+PASS a new entry is revealed on its own list page
+PASS scrolling record rows leaves filters and tabs in place
+PASS note search resets pagination and filters records
+PASS encounter summary is fixed above scrollable rows
+PASS adding from journal updates all matching rows
+PASS removing KoS from journal preserves encounters
+PASS journal undo refreshes KoS action
+PASS journal pages can reach all retained entries without moving the summary
+PASS recent fights controls stay above the records
+PASS recent fights identify a candidate with its timestamp
+PASS settings open in a separate window
+PASS choosing character activates isolated data
+PASS active profile label reflects the switch
+PASS returning to account restores the original profile
+PASS language dropdown refreshes visible labels
+PASS journal recording controls are in settings
+PASS returning from settings restores the work page
+PASS resize starts from the bottom right corner
+PASS resizing saves independent window dimensions
+PASS transfer uses one text scroll area
+PASS select all highlights existing text without replacing it
+PASS panel lock prevents dragging and shows unlock action
+PASS unlock re-enables dragging
+PASS interactive window backgrounds capture mouse input
+PASS sound options use available client constants
+PASS alert uses the selected sound kit
+PASS record sound overrides the global choice
+PASS unavailable sound falls back to the raid warning
+TOTAL 123
