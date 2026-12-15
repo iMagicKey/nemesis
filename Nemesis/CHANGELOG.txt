@@ -1,3 +1,7 @@
+0.1.7-beta — interface glyph fixes
+- Draw selector chevrons as a separate texture in the editor and Settings.
+- Use a plain hyphen for removal on the encounter sword and shield buttons.
+
 0.1.6-beta — shared workspace and encounter controls
 - Publish the 0.1.6 changes as Beta on CurseForge. Future Nemesis uploads use the Beta channel.
 - Use a single movable, resizable window for KoS and Settings. Save its size and position.

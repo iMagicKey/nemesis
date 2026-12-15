@@ -14,6 +14,7 @@ function UnitClass() return 'Mage','MAGE' end; function UnitLevel() return 60 en
 local sounds=0; function PlaySound() sounds=sounds+1;return true end
 local F={}; F.__index=function(self,k) return F[k] or function() end end
 function F:SetScript(k,v) self.scripts[k]=v end; function F:HookScript(k,v) self.scripts[k..'Hook']=v end
+function F:SetTexture(path) self.texturePath=path end
 function F:CreateTexture() return CreateFrame('Texture',nil,self) end; function F:CreateFontString() return CreateFrame('FontString',nil,self) end
 function F:SetShown(v) if v then self:Show() else self:Hide() end end
 function F:Show() self.shown=true end
@@ -323,15 +324,15 @@ local function encounterButton(kind)
  return findVisible(work.scroll,function(control) return rawget(control,'encounterKind')==kind end)
 end
 check(shownText(work.scroll,'Journal Guild'),'encounter rows display the guild alongside the name')
-check(encounterButton('players').style=='primary','journal player add is the primary action')
+check(encounterButton('players').style=='primary' and encounterButton('players').label:GetText()=='+','journal player add uses a plain plus')
 click(encounterButton('players'))
-check(N.p.players['journal friend'] and #N.p.history==2 and encounterButton('players').style=='danger','adding from journal changes to the remove action')
+check(N.p.players['journal friend'] and #N.p.history==2 and encounterButton('players').style=='danger' and encounterButton('players').label:GetText()=='-','journal player removal uses a plain minus')
 click(encounterButton('players'))
 check(not N.p.players['journal friend'] and #N.p.history==2 and encounterButton('players').style=='primary','removing from KoS preserves encounters')
 click(shownButton(work.fixed,'Вернуть: Journal Friend'))
 check(N.p.players['journal friend'] and encounterButton('players').style=='danger','journal undo refreshes player action')
 click(encounterButton('guilds'))
-check(N.p.guilds['journal guild'] and encounterButton('guilds').style=='danger' and N.p.players['journal friend'],'guild action changes only the guild KoS list')
+check(N.p.guilds['journal guild'] and encounterButton('guilds').style=='danger' and encounterButton('guilds').label:GetText()=='-' and N.p.players['journal friend'],'guild action changes only the guild KoS list')
 click(encounterButton('guilds'))
 check(not N.p.guilds['journal guild'] and #N.p.history==2 and N.p.players['journal friend'],'guild removal preserves both encounters and player KoS entry')
 click(shownButton(work.fixed,'Вернуть: Journal Guild'))
@@ -463,7 +464,12 @@ check(N.s.scope=='character' and N.p~=account and not next(N.p.players),'choosin
 check(shownText(settings,N.L('activeProfile'):format(N.L('character'),0,0)),'active profile label reflects the switch')
 click(shownButton(settings,N.L('account')))
 check(N.s.scope=='account' and N.p==account and N.p.players['journal friend'],'returning to account restores the original profile')
-click(shownButton(settings,N.L('ru')..'  v'))
+do
+ local language=shownButton(settings,N.L('ru'))
+ check(language.children[#language.children].texturePath=='Interface\\AddOns\\Nemesis\\Media\\DropdownArrow',
+       'language dropdown uses the shared arrow texture')
+ click(language)
+end
 click(shownButton(settings,N.L('en')))
 check(N.s.language=='en' and settings.heading:GetText()==N.L('general'),'language dropdown refreshes visible labels')
 
@@ -538,6 +544,11 @@ do
  N.edit('players',nil,'Draft Example')
  local form=N.editor
  local controls=#form.children
+ for _,row in ipairs(form.settingRows) do
+  check(row.button.label:GetText()==N.L('inherit')
+        and row.button.children[#row.button.children].texturePath=='Interface\\AddOns\\Nemesis\\Media\\DropdownArrow',
+        'editor dropdown uses translated text and a separate arrow texture')
+ end
  check(form.nameInput.focused and form.nameInput.highlighted,'new editor focuses the prefilled name')
  form.nameInput.scripts.OnTabPressed()
  shiftDown=true

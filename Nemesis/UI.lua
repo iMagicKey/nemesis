@@ -44,6 +44,17 @@ local function button(parent,label,width,height,callback,template,style)
  b:setStyle(style or 'secondary')
  return b
 end
+local function dropdownIndicator(button)
+ local arrow=button:CreateTexture(nil,'ARTWORK')
+ arrow:SetTexture('Interface\\AddOns\\Nemesis\\Media\\DropdownArrow')
+ arrow:SetSize(14,14)
+ arrow:SetPoint('RIGHT',-8,0)
+ arrow:SetVertexColor(unpack(accent))
+ button.label:ClearAllPoints()
+ button.label:SetPoint('LEFT',10,0)
+ button.label:SetPoint('RIGHT',arrow,'LEFT',-6,0)
+ button.label:SetWordWrap(false)
+end
 local function input(parent,w,h) local e=CreateFrame('EditBox',nil,parent,'BackdropTemplate'); paint(e,{.045,.05,.065,1}); e:SetSize(w,h or 26); e:SetAutoFocus(false); e:SetFontObject(ChatFontNormal); if L('save')=='Сохранить' then pcall(e.SetFont,e,'Fonts\\FRIZQT___CYR.TTF',13,'') end; e:EnableMouse(true); e:SetTextInsets(6,6,0,0); e:SetScript('OnEscapePressed',function(self) self:ClearFocus() end); return e end
 local function tip(owner,lines) GameTooltip:SetOwner(owner,'ANCHOR_RIGHT'); for i,s in ipairs(lines) do if i==1 then GameTooltip:SetText(s) else GameTooltip:AddLine(s,.8,.8,.8,true) end end; GameTooltip:Show() end
 local function buttonTip(b,key)
@@ -598,7 +609,7 @@ local function buildEditor()
     else
      draft[setting.key]=option=='on'
     end
-    self.label:SetText(L(option)..'  ▾')
+    self.label:SetText(L(option))
    end
    if MenuUtil and MenuUtil.CreateContextMenu then
     MenuUtil.CreateContextMenu(self,function(_,root)
@@ -613,6 +624,7 @@ local function buildEditor()
    end
    set('inherit')
   end)
+  dropdownIndicator(b)
   buttonTip(b,'editorChooseOption')
   f.settingRows[i]={label=label,button=b}
  end
@@ -723,7 +735,7 @@ function N.edit(kind,key,defaultName,options)
  for i,setting in ipairs(editorSettings) do
   local controls=f.settingRows[i]
   controls.label:SetText(L(setting.label))
-  controls.button.label:SetText(L(editorSettingText(setting,draft[setting.key]))..'  ▾')
+  controls.button.label:SetText(L(editorSettingText(setting,draft[setting.key])))
  end
  f.error:SetText('')
  f:Show()
@@ -851,7 +863,7 @@ local function encounterAction(row,kind,name,offset)
  local present=key and N.p[kind][key]
  local label=L(kind=='players' and (present and 'removeJournalPlayer' or 'addJournalPlayer')
                               or (present and 'removeJournalGuild' or 'addJournalGuild'))
- local b=button(row,present and '−' or '+',54,30,function()
+ local b=button(row,present and '-' or '+',54,30,function()
   if not key then return end
   if N.p[kind][key] then N.remove(kind,key) else N.add(kind,name) end
  end,nil,present and 'danger' or 'primary')
@@ -938,7 +950,8 @@ end
 
 local function dropdown(f,key,y,values)
  line(f,L(key),y,13)
- local toggle=at(f,L(N.s[key])..'  v',10,y+20,230)
+ local toggle=at(f,L(N.s[key]),10,y+20,230)
+ dropdownIndicator(toggle)
  local menu=frame(f,230,8+#values*29,panel)
  menu:SetPoint('TOPLEFT',toggle,'BOTTOMLEFT')
  menu:SetFrameLevel(toggle:GetFrameLevel()+5)
@@ -956,7 +969,7 @@ local function dropdown(f,key,y,values)
   options[i]=at(menu,L(value),4,4+(i-1)*29,222,function()
    N.s[key]=value
    menu:Hide()
-   toggle.label:SetText(L(value)..'  v')
+   toggle.label:SetText(L(value))
    updateSelection()
    settingChanged(key)
   end)

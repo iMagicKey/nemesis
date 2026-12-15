@@ -81,3 +81,7 @@ This build was uploaded as Alpha. New uploads use Beta. Lua mock results are rec
 - Open marker and panel previews at their highest scale or offset. Verify the samples fit and leave room for the controls. Verify Diagnostics prints to chat.
 
 Client layout and rendering still require a live Forever check.
+
+## 0.1.7-beta selector and encounter symbols
+
+In both UI languages, open a KoS entry editor and the language and sound settings. Each dropdown should show its label and a chevron and still allow changing its value. In Encounters, add then remove a player and a guild. The sword and shield buttons should show `+` to add and `-` to remove. The layout and glyphs still need a check in Forever.

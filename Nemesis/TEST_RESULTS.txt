@@ -1,4 +1,4 @@
-Nemesis 0.1.6-beta — mocked game API, Lua 5.4. No live WoW client was used.
+Nemesis 0.1.7-beta — mocked game API, Lua 5.4. No live WoW client was used.
 PASS login builds UI
 PASS Cyrillic case normalization
 PASS secret name ignored
@@ -110,8 +110,8 @@ PASS scrolling record rows leaves filters and tabs in place
 PASS note search resets pagination and filters records
 PASS encounter summary is fixed above scrollable rows
 PASS encounter rows display the guild alongside the name
-PASS journal player add is the primary action
-PASS adding from journal changes to the remove action
+PASS journal player add uses a plain plus
+PASS journal player removal uses a plain minus
 PASS removing from KoS preserves encounters
 PASS journal undo refreshes player action
 PASS guild action changes only the guild KoS list
@@ -144,6 +144,7 @@ PASS settings open in the same window
 PASS choosing character activates isolated data
 PASS active profile label reflects the switch
 PASS returning to account restores the original profile
+PASS language dropdown uses the shared arrow texture
 PASS language dropdown refreshes visible labels
 PASS journal recording controls are in settings
 PASS returning from settings restores the work page
@@ -162,6 +163,14 @@ PASS record sound overrides the global choice
 PASS unavailable sound falls back to the raid warning
 PASS workspace close stops dragging and dismisses the window
 PASS settings close dismisses the active window
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
+PASS editor dropdown uses translated text and a separate arrow texture
 PASS new editor focuses the prefilled name
 PASS Tab and Shift-Tab cycle entry fields
 PASS editor cross discards the draft and restores the source page
@@ -175,4 +184,4 @@ PASS slash shortcut closes the editor before the workspace
 PASS import reports duplicates and preserves existing notes
 PASS malformed import does not create partial records
 PASS reset restores settings and keeps the selected profile
-TOTAL 176
+TOTAL 185
