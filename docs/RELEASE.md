@@ -32,6 +32,9 @@ On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge
 | 2026-12-14 | 0.1.5-alpha | Alpha | [`3c3016d`](https://github.com/iMagicKey/nemesis/commit/3c3016d347dda15e6d7ed34f6fc7ebc26366895d) | [10306601](https://authors.curseforge.com/#/projects/1872209/files/10306601) | Upload accepted by CurseForge. Moderation unconfirmed. |
 | 2026-12-15 | 0.1.6-alpha | Alpha | [`30c77a2`](https://github.com/iMagicKey/nemesis/commit/30c77a29c7c756a5e0d1a751fb80ed6ec6984b3a) | [10313055](https://authors.curseforge.com/#/projects/1872209/files/10313055) | Upload accepted by CurseForge. Moderation unconfirmed. |
 | 2026-12-15 | 0.1.6-beta | Beta | [`e5ff3db`](https://github.com/iMagicKey/nemesis/commit/e5ff3dba70b10117258ea53f406a7d211bddcb63) | [10324052](https://authors.curseforge.com/#/projects/1872209/files/10324052) | Upload accepted by CurseForge. Moderation unconfirmed. |
+| 2026-12-15 | 0.1.7-beta | Beta | [`cb764f1`](https://github.com/iMagicKey/nemesis/commit/cb764f17e86243383c7b3de6a6930c8a24251d9e) | [10324401](https://authors.curseforge.com/#/projects/1872209/files/10324401) | Upload accepted by CurseForge. Moderation unconfirmed. |
+
+The [0.1.7-beta publish run](https://github.com/iMagicKey/nemesis/actions/runs/49529866436) passed 185 Lua mock checks and uploaded the Forever 1.60.1 glyph fix.
 
 The [0.1.6-beta publish run](https://github.com/iMagicKey/nemesis/actions/runs/49526615405) uploaded the Forever 1.60.1 ZIP after 176 Lua mock checks. This is the Beta build of the 0.1.6 changes.
 
