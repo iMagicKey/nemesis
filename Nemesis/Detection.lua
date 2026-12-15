@@ -14,24 +14,52 @@ function N.plate(token)
  local p=N.call(C_NamePlate.GetNamePlateForUnit,token); if not p then return end
  local ok,allowed=pcall(function() return not p:IsForbidden() and p:IsShown() end); if ok and N.safe(allowed) and allowed then return p end
 end
+function N.createMarker(parent)
+ local f=CreateFrame('Frame',nil,parent,'BackdropTemplate')
+ f:EnableMouse(false)
+ f:SetBackdrop({edgeFile='Interface\\Buttons\\WHITE8X8',edgeSize=1})
+ f.icon=f:CreateTexture(nil,'ARTWORK')
+ f.icon:SetPoint('CENTER')
+ f.label=f:CreateFontString(nil,'OVERLAY','GameFontNormalSmall')
+ f.label:SetPoint('CENTER')
+ f.label:SetText('KoS')
+ return f
+end
+
+function N.drawMarker(f,above,color,preset,symbol,scale)
+ local icon=preset~='frame'
+ local size=N.s.markSize*scale
+ local padding=preset=='both' and 4 or 0
+ f:ClearAllPoints()
+ f:SetPoint('BOTTOM',above,'TOP',0,(8+math.max(0,N.s.markOffset))*scale)
+ f:SetSize(icon and size+padding or 38*scale,icon and size+padding or 18*scale)
+ f:SetBackdropBorderColor(color[1],color[2],color[3],preset=='icon' and 0 or .9)
+ f.icon:SetTexture(symbol=='skull' and 'Interface\\TargetingFrame\\UI-RaidTargetingIcon_8' or logo)
+ f.icon:SetSize(size,size)
+ f.icon:SetShown(icon)
+ f.label:SetTextColor(unpack(color))
+ f.label:SetShown(not icon)
+ f:SetAlpha(N.s.markAlpha*(N.s.pulse and (.72+.28*math.sin(GetTime()*5)) or 1))
+end
+
 function N.applyMark(token,id,r,kind)
  if N.failedMarks[token] or r.markEnabled==false then N.clearMark(token); return end
  local p=N.plate(token); if not p then N.clearMark(token); return end
  local f=N.overlays[token]
  local ok=pcall(function()
   if not f then
-   f=table.remove(N.pool) or CreateFrame('Frame',nil,UIParent); f:EnableMouse(false); f:SetFrameStrata('HIGH');
-   if not f.icon then
-    f.icon=f:CreateTexture(nil,'OVERLAY'); f.label=f:CreateFontString(nil,'OVERLAY','GameFontNormalSmall'); f.edges={}; for i=1,4 do f.edges[i]=f:CreateTexture(nil,'OVERLAY') end
-   end
+   f=table.remove(N.pool) or N.createMarker(UIParent)
+   f:SetFrameStrata('HIGH')
    N.overlays[token]=f
   end
-  f:ClearAllPoints(); f:SetPoint('CENTER',p,'CENTER'); f:SetSize(112,18); f:SetAlpha(N.s.markAlpha)
-  local color=N.color(id,kind); local cr,cg,cb=unpack(color); local preset=r.preset or N.s.preset
-  f.icon:ClearAllPoints(); f.icon:SetPoint('BOTTOM',f,'TOP',0,N.s.markOffset+(preset=='both' and 14 or 0)); f.icon:SetSize(N.s.markSize,N.s.markSize); f.icon:SetTexture((r.mark or N.s.mark)=='skull' and 'Interface\\TargetingFrame\\UI-RaidTargetingIcon_8' or logo); f.icon:SetVertexColor(1,1,1); f.icon:SetShown(preset~='frame')
-  f.label:ClearAllPoints(); f.label:SetPoint('BOTTOM',f,'TOP',0,1); f.label:SetText('KoS'); f.label:SetTextColor(cr,cg,cb); f.label:SetShown(preset=='both')
-  for i,t in ipairs(f.edges) do t:ClearAllPoints(); t:SetColorTexture(cr,cg,cb,.9); if i<=2 then t:SetPoint(i==1 and 'TOPLEFT' or 'BOTTOMLEFT',f,i==1 and 'TOPLEFT' or 'BOTTOMLEFT'); t:SetPoint(i==1 and 'TOPRIGHT' or 'BOTTOMRIGHT',f,i==1 and 'TOPRIGHT' or 'BOTTOMRIGHT'); t:SetHeight(2) else t:SetPoint(i==3 and 'TOPLEFT' or 'TOPRIGHT',f,i==3 and 'TOPLEFT' or 'TOPRIGHT'); t:SetPoint(i==3 and 'BOTTOMLEFT' or 'BOTTOMRIGHT',f,i==3 and 'BOTTOMLEFT' or 'BOTTOMRIGHT'); t:SetWidth(2) end; t:SetShown(preset~='icon') end
-  if N.s.pulse then f:SetScript('OnUpdate',function(self) self:SetAlpha(N.s.markAlpha*(.72+.28*math.sin(GetTime()*5))) end) else f:SetScript('OnUpdate',nil) end
+  N.drawMarker(f,p,N.color(id,kind),r.preset or N.s.preset,r.mark or N.s.mark,1)
+  if N.s.pulse then
+   f:SetScript('OnUpdate',function(self)
+    self:SetAlpha(N.s.markAlpha*(.72+.28*math.sin(GetTime()*5)))
+   end)
+  else
+   f:SetScript('OnUpdate',nil)
+  end
   f:Show()
  end)
  if not ok then diagnostic('marker'); N.failedMarks[token]=true; N.clearMark(token) end

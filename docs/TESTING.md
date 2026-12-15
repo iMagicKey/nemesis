@@ -93,3 +93,11 @@ In both UI languages, open a KoS entry editor and the language and sound setting
 - Open both journals. Confirm the clear dialog names the correct journal and Cancel, Escape and close preserve entries. Confirm only the selected journal clears.
 - In panel settings, show demo data at scale 1.6 and adjust width, opacity, sort and position. Demo uses the same widget as live detection and exits on switching tabs or closing settings. Check demo rows cannot target or open an editor.
 - The Lua mock exercises callbacks and configured scale. Window layering, clipping and click hit areas require a live WoW Forever check.
+
+## 0.1.9-beta panel placement
+
+In Forever, unlock the nearby panel and move it away from the center. Turn demo data on and off while the panel is always visible. Its top-left position should stay fixed as the contents and height change. Drag it in demo mode and change scale from 0.6 to 1.6. Switch back to live rows and reload the UI. The panel should retain the new position, subject to the client keeping it on-screen. Repeat in automatic mode with no live rows until a target appears.
+
+The mock covers conversion to screen-relative coordinates, shared demo and live placement, scale changes and rebuilding from SavedVariables. The guide images are recreations with sample data.
+
+In Forever, target stacked friendly and hostile nameplates and try all three marker presets at minimum height. Check the badge is above its own plate and leaves the name and health bar readable. Repeat with EllesmereUI enabled.

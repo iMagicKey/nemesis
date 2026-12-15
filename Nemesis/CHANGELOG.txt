@@ -1,3 +1,9 @@
+0.1.9-beta — panel position and unobstructed nameplates
+- Keep the real nearby panel in the same screen position when switching between demo and live rows, changing scale or reloading.
+- Save the position after dragging in either mode and carry forward older saved placements.
+- Place marker icons and borders above the nameplate, clear of health and name text.
+- Refresh the interface illustrations for KoS, the nearby panel and Recent fights.
+
 0.1.8-beta — panel demo and journal confirmation
 - Use raised, bordered close buttons and show the selected character and guild on both KoS tabs.
 - Remove manual add from Recent fights, keeping actions on fight records.

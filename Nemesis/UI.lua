@@ -160,8 +160,37 @@ local function changePanelPage(delta)
  N.renderPanel()
 end
 
+local function restorePanelPosition(panel)
+ local saved=N.s.panelTopLeft
+ panel:ClearAllPoints()
+ if type(saved)=='table' and type(saved[1])=='number' and type(saved[2])=='number' then
+  local anchor=panel.positionAnchor
+  anchor:ClearAllPoints()
+  anchor:SetPoint('TOPLEFT',UIParent,'TOPLEFT',saved[1],saved[2])
+  panel:SetPoint('TOPLEFT',anchor,'TOPLEFT')
+  panel.positionNeedsMigration=false
+ else
+  local legacy=N.s.position
+  panel:SetPoint(legacy[1],UIParent,legacy[2],legacy[3],legacy[4])
+  panel.positionNeedsMigration=true
+ end
+end
+
+local function savePanelPosition(panel)
+ local left,top=panel:GetLeft(),panel:GetTop()
+ local rootLeft,rootTop=UIParent:GetLeft(),UIParent:GetTop()
+ if not (left and top and rootLeft and rootTop) then return end
+ local scale=panel:GetEffectiveScale()/UIParent:GetEffectiveScale()
+ -- Store screen offsets on an unscaled anchor. Panel size only grows down and right.
+ N.s.panelTopLeft={left*scale-rootLeft,top*scale-rootTop}
+ restorePanelPosition(panel)
+end
+
 function N.buildPanel()
- local f=frame(UIParent,330,100); f:SetFrameStrata('MEDIUM'); f:SetPoint('CENTER',UIParent,'CENTER',330,90); f:EnableMouse(true); N.enemyPanel=f
+ local f=frame(UIParent,330,100); f:SetFrameStrata('MEDIUM'); f:EnableMouse(true); N.enemyPanel=f
+ f.positionAnchor=CreateFrame('Frame',nil,UIParent)
+ f.positionAnchor:SetSize(1,1)
+ restorePanelPosition(f)
  f.baseLevel=f:GetFrameLevel()
  local header=CreateFrame('Frame',nil,f); header:SetPoint('TOPLEFT'); header:SetPoint('TOPRIGHT'); header:SetHeight(38)
  local logo=header:CreateTexture(nil,'ARTWORK'); logo:SetTexture(N.logo); logo:SetSize(26,26); logo:SetPoint('LEFT',8,0)
@@ -198,7 +227,7 @@ function N.buildPanel()
  close:HookScript('OnEnter',function(self) tip(self,{L('panelClose')}) end)
  close:HookScript('OnLeave',function() GameTooltip:Hide() end)
  f.closeButton=close
- local stopDrag=drag(f,header,function() local a,_,b,x,y=f:GetPoint(1); N.s.position={a,b,x,y} end,function() return N.s.locked end)
+ local stopDrag=drag(f,header,function() savePanelPosition(f) end,function() return N.s.locked end)
  f:SetScript('OnHide',function() stopDrag() end)
  f.rows={}; for i=1,16 do
   local r=frame(f,310,36,panel); r:EnableMouse(true); r.name=text(r,'',13); r.name:SetPoint('TOPLEFT',12,-5); r.detail=text(r,'',10,muted); r.detail:SetPoint('BOTTOMLEFT',12,5); r.state=text(r,'',10); r.state:SetPoint('RIGHT',-77,0)
@@ -283,6 +312,7 @@ function N.renderPanel()
  N[pageKey]=page
  local displayed=math.min(per,math.max(0,#rows-(page-1)*per))
  f:SetHeight(68+displayed*39)
+ if f.positionNeedsMigration then savePanelPosition(f) end
  for i,r in ipairs(f.rows) do
   local e=i<=per and rows[(page-1)*per+i] or nil
   r.demo=demo==true
@@ -1210,7 +1240,7 @@ function N.refreshMain()
   setListScroll(main,offset)
   return
  elseif tab=='visual' then
-  y=choice(f,'preset',y,{'icon','frame','both'}); y=choice(f,'mark',y,{'logo','skull'}); y=range(f,'markSize',y,16,96,4); local offsetSlider; y,offsetSlider=range(f,'markOffset',y,-30,100,2); at(f,'- 10',10,y,90,function() offsetSlider:SetValue(math.max(-30,N.s.markOffset-10)) end); at(f,'+ 10',110,y,90,function() offsetSlider:SetValue(math.min(100,N.s.markOffset+10)) end); y=y+36; y=range(f,'markAlpha',y,.2,1,.05); y=check(f,'pulse',y); for _,k in ipairs({'activeColor','friendlyColor','guildColor'}) do y=colorSetting(f,k,y) end
+  y=choice(f,'preset',y,{'icon','frame','both'}); y=choice(f,'mark',y,{'logo','skull'}); y=range(f,'markSize',y,16,96,4); local offsetSlider; y,offsetSlider=range(f,'markOffset',y,0,100,2); at(f,'- 10',10,y,90,function() offsetSlider:SetValue(math.max(0,N.s.markOffset-10)) end); at(f,'+ 10',110,y,90,function() offsetSlider:SetValue(math.min(100,N.s.markOffset+10)) end); y=y+36; y=range(f,'markAlpha',y,.2,1,.05); y=check(f,'pulse',y); for _,k in ipairs({'activeColor','friendlyColor','guildColor'}) do y=colorSetting(f,k,y) end
 
  elseif tab=='panel' then
   at(f,L(N.demoPanel and 'hidePanelDemo' or 'showPanelDemo'),10,y,236,function()
@@ -1403,8 +1433,15 @@ end
 
 local function buildPreviews(f)
  local demo=frame(f,540,196,panel); demo:SetPoint('TOPLEFT',210,-110); f.markerPreview=demo; local lab=text(demo,L('preview'),12,muted); lab:SetPoint('TOPLEFT',10,-8); f.markerCaption=lab
- local hp=frame(demo,112,18,{.20,.06,.07,1}); hp:SetPoint('BOTTOM',0,29); local nm=text(hp,'Darkblade',11); nm:SetPoint('CENTER'); local im=demo:CreateTexture(nil,'ARTWORK'); local kos=text(demo,'KoS',11,red); kos:SetPoint('BOTTOM',hp,'TOP',0,1)
- demo:SetScript('OnUpdate',function() local c=N.s.activeColor; local preset=N.s.preset; im:ClearAllPoints(); im:SetPoint('BOTTOM',hp,'TOP',0,(N.s.markOffset+(preset=='both' and 14 or 0))*.68); im:SetTexture(N.s.mark=='skull' and 'Interface\\TargetingFrame\\UI-RaidTargetingIcon_8' or N.logo); im:SetSize(N.s.markSize*.68,N.s.markSize*.68); im:SetShown(preset~='frame'); local alpha=N.s.markAlpha*(N.s.pulse and (.72+.28*math.sin(GetTime()*5)) or 1); im:SetAlpha(alpha); kos:SetShown(preset=='both'); kos:SetAlpha(alpha); kos:SetTextColor(unpack(c)); hp:SetBackdropBorderColor(unpack(preset=='icon' and edge or c)); end); demo:Hide()
+ local hp=frame(demo,112,18,{.20,.06,.07,1})
+ hp:SetPoint('BOTTOM',0,22)
+ local nm=text(hp,'Darkblade',11)
+ nm:SetPoint('CENTER')
+ local marker=N.createMarker(demo)
+ demo:SetScript('OnUpdate',function()
+  N.drawMarker(marker,hp,N.s.activeColor,N.s.preset,N.s.mark,.68)
+ end)
+ demo:Hide()
 
 end
 
@@ -1436,7 +1473,7 @@ function N.buildMain()
 end
 function N.debug() local n=count(N.tokens); N.msg('API '..tostring(select(4,GetBuildInfo()))..' | nameplates='..n..' | KoS='..count(N.seen)..' | combat='..tostring(N.combat())..' | openWorld='..tostring(N.openWorld())..' | secrets='..tostring(type(issecretvalue)=='function')); for k,v in pairs(N.errors) do N.msg(k..': '..v) end end
 function N.buildUI()
- N.buildPanel(); N.buildMain(); N.buildMinimap(); N.buildNotice(); local p=N.s.position; N.enemyPanel:ClearAllPoints(); N.enemyPanel:SetPoint(p[1],UIParent,p[2],p[3],p[4]); N.ready=true
+ N.buildPanel(); N.buildMain(); N.buildMinimap(); N.buildNotice(); N.ready=true
  StaticPopupDialogs.NEMESIS_RESET={
   text=L('resetConfirm'),button1=YES,button2=NO,timeout=0,whileDead=true,hideOnEscape=true,
   OnAccept=function()
@@ -1447,9 +1484,7 @@ function N.buildUI()
    N.manualVisible=nil
    N.suppressed=false
    N.previewPanel=nil
-   local position=N.s.position
-   N.enemyPanel:ClearAllPoints()
-   N.enemyPanel:SetPoint(position[1],UIParent,position[2],position[3],position[4])
+   restorePanelPosition(N.enemyPanel)
    N.positionMini()
    applyWindowSize(N.main)
    restoreWindowPosition(N.main)

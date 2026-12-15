@@ -8,6 +8,8 @@ PASS marker allocated
 PASS one sound
 PASS one history record
 PASS auto panel visible
+PASS combined marker stays above the plate without a second label over its name
+PASS border-only badge stays clear of the health bar even with a legacy negative offset
 PASS no repeat while active
 PASS target verified
 PASS combat blocks target
@@ -191,12 +193,17 @@ PASS slash shortcut closes the editor before the workspace
 PASS import reports duplicates and preserves existing notes
 PASS malformed import does not create partial records
 PASS reset restores settings and keeps the selected profile
+PASS legacy placement migrates from scaled coordinates to a fixed top-left anchor
 PASS panel demo is opt-in
 PASS demo uses the real panel at the configured maximum scale
 PASS demo rows have no live target or edit action
 PASS demo never targets, alerts or records sample rows
 PASS demo pagination preserves the live page
+PASS dragging the demo updates the shared position in screen units
+PASS scale changes preserve the physical anchor
 PASS leaving settings restores normal panel visibility
 PASS panel close ends demo and refreshes the toggle
 PASS window close buttons use visible styling
-TOTAL 201
+PASS the live widget reappears at the dragged demo position
+PASS recreating the widget from saved settings restores the same location
+TOTAL 208

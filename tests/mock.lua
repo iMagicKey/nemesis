@@ -70,6 +70,19 @@ ev('ADDON_LOADED','Nemesis'); ev('PLAYER_LOGIN'); check(N.ready,'login builds UI
 check(N.key(' ТЕСТЁЖ ')==N.key('тестёж'),'Cyrillic case normalization'); check(N.key(secret)==nil,'secret name ignored')
 check(N.add('players','Darkblade',{note='test'}),'add player'); check(not N.add('players','darkblade'),'case-insensitive duplicate')
 plate('nameplate1',{name='Darkblade',guid='Player-2'}); check(N.seen.darkblade.active,'plate detection'); check(N.overlays.nameplate1~=nil,'marker allocated'); check(sounds==1,'one sound'); check(#N.p.history==1,'one history record'); check(N.enemyPanel:IsShown(),'auto panel visible')
+do
+ local mark=N.overlays.nameplate1
+ check(mark.point[1]=='BOTTOM' and mark.point[2]==plates.nameplate1 and mark.point[3]=='TOP'
+       and mark.point[5]>0 and mark.icon:IsShown() and not mark.label:IsShown(),
+       'combined marker stays above the plate without a second label over its name')
+ local savedPreset,savedOffset=N.s.preset,N.s.markOffset
+ N.s.preset,N.s.markOffset='frame',-20
+ N.scan()
+ check(mark.point[5]==8 and not mark.icon:IsShown() and mark.label:IsShown() and mark:GetWidth()==38,
+       'border-only badge stays clear of the health bar even with a legacy negative offset')
+ N.s.preset,N.s.markOffset=savedPreset,savedOffset
+ N.scan()
+end
 step(1); check(sounds==1,'no repeat while active'); check(N.validTarget(N.seen.darkblade)=='nameplate1','target verified'); combat=true; check(N.validTarget(N.seen.darkblade)==nil,'combat blocks target'); combat=false
 local rb=N.enemyPanel.rows[1].target; rb.scripts.PreClick(rb,'LeftButton'); check(rb.attrs.type=='target' and rb.attrs.unit=='nameplate1','click prepares target only'); rb.scripts.PostClick(rb); check(rb.attrs.type==nil,'target attributes cleared after click'); rb.scripts.PreClick(rb,'RightButton'); check(rb.attrs.type==nil,'right click does not target'); targeting=true; check(N.validTarget(N.seen.darkblade)==nil,'pending spell blocks target'); targeting=false; cursorItem=true; check(N.validTarget(N.seen.darkblade)==nil,'held item blocks target'); cursorItem=false
 
@@ -630,7 +643,16 @@ do
  N.s.maxRows=3
  local historyCount,battleCount,soundCount,chatCount=#N.p.history,#N.p.battles,sounds,#chat
  local originalPage=N.page
+ function UIParent:GetLeft() return 0 end
+ function UIParent:GetTop() return 1000 end
+ function UIParent:GetEffectiveScale() return .8 end
+ function panel:GetEffectiveScale() return .8*self.scale end
+ local left,top=125,450
+ function panel:GetLeft() return left end
+ function panel:GetTop() return top end
  N.openMain('panel')
+ check(math.abs(N.s.panelTopLeft[1]-200)<.001 and math.abs(N.s.panelTopLeft[2]+280)<.001
+       and select(2,panel:GetPoint())==panel.positionAnchor,'legacy placement migrates from scaled coordinates to a fixed top-left anchor')
  check(not panel:IsShown(),'panel demo is opt-in')
  click(shownButton(N.main.scroll,N.L('showPanelDemo')))
  check(panel:IsShown() and panel.scale==1.6 and panel.status:GetText()==N.L('demoBadge'),'demo uses the real panel at the configured maximum scale')
@@ -640,6 +662,19 @@ do
  check(target.attrs.type==nil and sounds==soundCount and #chat==chatCount and #N.p.history==historyCount and #N.p.battles==battleCount,'demo never targets, alerts or records sample rows')
  click(panel.next)
  check(N.demoPage==2 and N.page==originalPage,'demo pagination preserves the live page')
+ local header=panel.closeButton.parent
+ N.s.locked=false
+ header.scripts.OnDragStart()
+ left,top=250,500
+ header.scripts.OnDragStop()
+ local saved=N.s.panelTopLeft
+ check(math.abs(saved[1]-400)<.001 and math.abs(saved[2]+200)<.001 and select(2,panel:GetPoint())==panel.positionAnchor,
+       'dragging the demo updates the shared position in screen units')
+ N.s.panelScale=.6
+ N.renderPanel()
+ check(N.s.panelTopLeft==saved and math.abs(select(4,panel.positionAnchor:GetPoint())-400)<.001,
+       'scale changes preserve the physical anchor')
+
  N.openMain('general')
  check(not N.demoPanel and not panel:IsShown(),'leaving settings restores normal panel visibility')
  N.openMain('panel')
@@ -647,6 +682,15 @@ do
  click(panel.closeButton)
  check(not N.demoPanel and not panel:IsShown() and shownButton(N.main.scroll,N.L('showPanelDemo')),'panel close ends demo and refreshes the toggle')
  check(N.main.closeButton.style=='close' and N.editor.closeButton.style=='close','window close buttons use visible styling')
+ N.manualVisible=true
+ N.renderPanel()
+ check(panel:IsShown() and not N.demoPanel and N.s.panelTopLeft==saved
+       and select(2,panel:GetPoint())==panel.positionAnchor,'the live widget reappears at the dragged demo position')
+ N.init()
+ N.buildPanel()
+ check(math.abs(select(4,N.enemyPanel.positionAnchor:GetPoint())-400)<.001 and math.abs(select(5,N.enemyPanel.positionAnchor:GetPoint())+200)<.001,
+       'recreating the widget from saved settings restores the same location')
+
  N.s.mode,N.s.panelScale,N.s.maxRows=oldMode,oldScale,oldRows
 end
 
