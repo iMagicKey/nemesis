@@ -24,8 +24,8 @@ def read_request(path):
         raise ValueError("The release request needs explicit owner approval")
     channel = data.get("channel")
     game_version = data.get("game_version")
-    if channel not in ("alpha", "beta", "release"):
-        raise ValueError("Invalid release channel")
+    if channel != "beta":
+        raise ValueError("Nemesis uploads use the Beta channel")
     if not isinstance(game_version, str) or not re.fullmatch(r"[ -~]{1,128}", game_version):
         raise ValueError("Invalid CurseForge game version name")
     return channel, game_version

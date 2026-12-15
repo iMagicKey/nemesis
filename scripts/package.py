@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / "Nemesis"
 DIST = ROOT / "dist"
-VERSION_RE = r"\d+\.\d+\.\d+(?:-(?:alpha|beta)(?:[.-]\d+)?)?"
+VERSION_RE = r"\d+\.\d+\.\d+-beta(?:[.-]\d+)?"
 
 
 def version():

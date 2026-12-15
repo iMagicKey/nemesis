@@ -55,16 +55,13 @@ def resolve_game_version(versions, name, configured_id=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", required=True)
-    p.add_argument("--channel", required=True, choices=("alpha", "beta", "release"))
+    p.add_argument("--channel", required=True, choices=("beta",))
     p.add_argument("--game-version", required=True, help="Expected exact CurseForge game version name")
     p.add_argument("--dry-run", action="store_true", help="Build and validate without credentials or network")
     args = p.parse_args()
     v = version()
     if args.version != v:
         raise SystemExit("Requested version does not match TOC/Core")
-    expected_channel = "alpha" if "-alpha" in v else "beta" if "-beta" in v else "release"
-    if args.channel != expected_channel:
-        raise SystemExit("Channel must match the source version suffix")
     dest = build(v)
     changelog = (ADDON / "CHANGELOG.txt").read_text(encoding="utf-8")
     if args.dry_run:

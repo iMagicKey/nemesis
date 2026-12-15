@@ -42,7 +42,7 @@ The report did not include the exact client build or enabled addon list. Keep th
 7. Test with and without EllesmereUI and Details! (both installed by owner); look for taint, frame overlap, Lua errors, FPS. Capture client build and enabled addons. No need to share personal KoS database.
 
 ## Release gate
-Critical Save and targeting regression must be addressed and verified (or limitations explicitly accepted by owner), safety tests green, no known severe UI errors. Keep Alpha until verified. Update this document with version, date, exact observed result, not guesses.
+Critical Save and targeting regression must be addressed and verified (or limitations explicitly accepted by owner), safety tests green, no known severe UI errors. Use Beta for new CurseForge uploads and document pending verification. Update this document with version, date, exact observed result, not guesses.
 
 ## 0.1.4-beta candidate (2026-12-14)
 
@@ -71,9 +71,9 @@ Keep issues #9, #10 and #11 open until their client results are recorded. The ow
 | Nearby panel | Confirm the pin changes orientation when locked, dragging is disabled only while locked, and the close control hides the current panel. Verify rows and page buttons at the minimum width. Repeat the earlier out-of-combat targeting checks. |
 | Profile and transfer | Preview an alert with channels off and on, paste a malformed import, and retry with valid data. Check added and skipped counts. Open a journal clear prompt and switch profiles before confirming. Verify the other profile remains intact. |
 
-The Alpha channel carries these changes while the live checks are pending. Lua mock results are recorded in the installation ZIP.
+This build was uploaded as Alpha. New uploads use Beta. Lua mock results are recorded in the installation ZIP.
 
-## 0.1.6-alpha follow-up (2026-12-15)
+## 0.1.6 follow-up (2026-12-15)
 
 - Move and resize the window, toggle Settings and KoS, then reload. The position and dimensions should stay the same.
 - Add a selected character from Characters and their guild from Guilds. Check the explanations when there is no target, no guild or a duplicate.

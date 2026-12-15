@@ -1,4 +1,5 @@
-0.1.6-alpha — shared workspace and encounter controls
+0.1.6-beta — shared workspace and encounter controls
+- Publish the 0.1.6 changes as Beta on CurseForge. Future Nemesis uploads use the Beta channel.
 - Use a single movable, resizable window for KoS and Settings. Save its size and position.
 - Keep the panel toggle in Overview and place target-specific adds in the Characters and Guilds tabs.
 - Show the character and recorded guild in encounters. A sword and shield add or remove each independently.

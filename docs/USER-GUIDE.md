@@ -2,7 +2,7 @@
 
 **A personal Kill on Sight list for World of Warcraft: Forever.** Nemesis helps you remember players and guilds you have chosen to track. When one becomes visible to the game in the open world, the addon can mark their nameplate, show their status in a nearby panel and play an alert. You can use it for characters of either faction, with no companion addon required.
 
-The steps below describe the **0.1.6-alpha candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Alpha channel on CurseForge. The annotated views use sample data and show the earlier interface, before the workspace and settings were split.
+The steps below describe the **0.1.6-beta candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Beta channel on CurseForge. The annotated views use sample data and show the earlier interface, before the workspace and settings were split.
 
 ## Install and get started
 
@@ -56,6 +56,6 @@ Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enab
 
 Detection uses visible nameplates, your current target and mouseover in the open world. A selected same-faction player stays active while the game exposes their identity, even with friendly nameplates disabled. It does not expose hidden players or measure actual distance. Target selection requires a deliberate click outside combat and is also blocked while selecting a spell target or holding an item on the cursor. Nemesis keeps its data local and does not automate combat or add players to KoS automatically.
 
-Nemesis has no dependency on EllesmereUI or Details!. The 0.1.6-alpha interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
+Nemesis has no dependency on EllesmereUI or Details!. The 0.1.6-beta interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
 
 [Русское руководство и команды](../Nemesis/README_RU.txt)

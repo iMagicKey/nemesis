@@ -11,14 +11,12 @@ on:
         required: true
         type: string
       channel:
-        description: Release channel (must match version suffix)
+        description: Nemesis release channel
         required: true
         type: choice
         options:
-          - alpha
           - beta
-          - release
-        default: alpha
+        default: beta
       game_version:
         description: Exact name from CurseForge author Game Versions API
         required: true

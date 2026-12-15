@@ -4,7 +4,7 @@
 1. Create World of Warcraft addon project in https://authors.curseforge.com/ (PvP; English/Russian; use original logo). Project name Nemesis — Personal PvP Assistant, summary below. Confirm license choice (MIT proposed, not presumed approved).
 2. Record the numeric project ID and the exact CurseForge game version name for Forever 1.60.1. The workflow looks up that name through the authenticated Author API. If the name maps to multiple IDs, use the Author Portal or authenticated GET https://wow.curseforge.com/api/game/versions (X-Api-Token) to identify the correct ID and set CF_GAME_VERSION_ID. The TOC interface number 16001 serves a different purpose.
 3. In CurseForge account API Tokens create an **author upload token**, not the Core API key. In GitHub repo Settings → Secrets and variables → Actions create secret CF_API_TOKEN and set CF_PROJECT_ID as an Actions variable or secret. Set CF_GAME_VERSION_ID as a variable or secret if an explicit ID is needed. When both forms exist, the variable takes precedence. Never share token in chat or commit it. Enable Actions, allow workflow if repository policy permits; use owner-approved release environment/approval if desired.
-4. Submit initial reviewed Beta/Release once critical fixes verified; Alpha-only projects may not appear in client. Check current moderation requirements. Do not publish unverified build as stable. Select Alpha release channel in CurseForge App after project approval to receive test builds.
+4. Select Beta for Nemesis in CurseForge App to receive new files after approval.
 
 ## Automated release procedure
 - Check CI, docs/TESTING.md and the owner's current release authorization. Use Actions → Publish CurseForge → Run workflow on main with the approved version, channel and game version, or add a release request on main as described below. Each approved release uses one of these routes.
@@ -20,7 +20,7 @@ Repository: https://github.com/iMagicKey/nemesis
 
 ## Distribution policy
 
-On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge. Publish each new packaged version there using its intended channel after the release checks pass. Use Beta for the current interface test builds and record client checks separately. General development pushes continue to run CI without creating a release.
+On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge. Publish each new packaged version there as Beta after the release checks pass. Beta is the only channel accepted by the publish workflow and release requests. Record client checks separately. General development pushes continue to run CI without creating a release.
 
 ## Upload history
 
@@ -32,9 +32,9 @@ On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge
 | 2026-12-14 | 0.1.5-alpha | Alpha | [`3c3016d`](https://github.com/iMagicKey/nemesis/commit/3c3016d347dda15e6d7ed34f6fc7ebc26366895d) | [10306601](https://authors.curseforge.com/#/projects/1872209/files/10306601) | Upload accepted by CurseForge. Moderation unconfirmed. |
 | 2026-12-15 | 0.1.6-alpha | Alpha | [`30c77a2`](https://github.com/iMagicKey/nemesis/commit/30c77a29c7c756a5e0d1a751fb80ed6ec6984b3a) | [10313055](https://authors.curseforge.com/#/projects/1872209/files/10313055) | Upload accepted by CurseForge. Moderation unconfirmed. |
 
-The [0.1.6-alpha publish run](https://github.com/iMagicKey/nemesis/actions/runs/49397152232) passed 176 Lua mock checks and uploaded the Forever 1.60.1 ZIP. The [live client checks](TESTING.md#016-alpha-follow-up-2026-12-15) remain open.
+The [0.1.6-alpha publish run](https://github.com/iMagicKey/nemesis/actions/runs/49397152232) passed 176 Lua mock checks and uploaded the Forever 1.60.1 ZIP. The [live client checks](TESTING.md#016-follow-up-2026-12-15) remain open.
 
-The [0.1.5-alpha publish run](https://github.com/iMagicKey/nemesis/actions/runs/49336216188) passed 166 Lua mock checks and uploaded the Forever 1.60.1 ZIP. The Alpha channel carries the window and detection changes while the [client checks](TESTING.md#015-alpha-interface-and-detection-review-2026-12-14) are pending.
+The [0.1.5-alpha publish run](https://github.com/iMagicKey/nemesis/actions/runs/49336216188) passed 166 Lua mock checks and uploaded the Forever 1.60.1 ZIP. That upload accompanied the window and detection changes while the [client checks](TESTING.md#015-alpha-interface-and-detection-review-2026-12-14) are pending.
 
 The [0.1.4-beta publish run](https://github.com/iMagicKey/nemesis/actions/runs/49286200408) passed 123 Lua mock checks and uploaded the Beta for WoW Forever 1.60.1. Keep the [live client checks](TESTING.md#014-beta-candidate-2026-12-14) open while the owner tests the build.
 

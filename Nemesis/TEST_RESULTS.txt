@@ -1,4 +1,4 @@
-Nemesis 0.1.6-alpha — mocked game API, Lua 5.4. No live WoW client was used.
+Nemesis 0.1.6-beta — mocked game API, Lua 5.4. No live WoW client was used.
 PASS login builds UI
 PASS Cyrillic case normalization
 PASS secret name ignored

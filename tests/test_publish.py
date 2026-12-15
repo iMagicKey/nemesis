@@ -51,6 +51,10 @@ class ReleaseRequestTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 release_request(changes, "0.1.3-beta")
 
+    def test_alpha_source_cannot_request_publication(self):
+        with self.assertRaises(ValueError):
+            release_request(["A\t.github/curseforge-releases/0.1.6-alpha.json"], "0.1.6-alpha")
+
     def test_approval_and_single_line_inputs(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "request.json"
@@ -58,7 +62,7 @@ class ReleaseRequestTests(unittest.TestCase):
             path.write_text(json.dumps(request), encoding="utf-8")
             self.assertEqual(read_request(path), ("beta", "1.60.1"))
 
-            for overrides in [{"approved": "true"}, {"channel": "nightly"}, {"game_version": "1.60.1\nchannel=release"}]:
+            for overrides in [{"approved": "true"}, {"channel": "alpha"}, {"channel": "release"}, {"channel": "nightly"}, {"game_version": "1.60.1\nchannel=release"}]:
                 with self.subTest(overrides=overrides), self.assertRaises(ValueError):
                     path.write_text(json.dumps(request | overrides), encoding="utf-8")
                     read_request(path)
