@@ -8,8 +8,8 @@ Run from repository root:
 
     for f in Nemesis/*.lua; do luac5.4 -p "$f" || exit 1; done
     (cd Nemesis && lua5.4 ../tests/mock.lua)
-    python3 scripts/package.py --expected-version 0.1.9-beta
-    python3 scripts/publish.py --version 0.1.9-beta --channel beta --game-version 1.60.1 --dry-run
+    python3 scripts/package.py --expected-version 0.1.10-beta
+    python3 scripts/publish.py --version 0.1.10-beta --channel beta --game-version 1.60.1 --dry-run
 
 Alternative mock execution: (cd Nemesis && python3 ../tests/run_lua.py ../tests/mock.lua).
 
@@ -21,7 +21,7 @@ The optional script scripts/export_logo.py regenerates a 512x512 listing logo fr
 
 After owner configures CF_API_TOKEN and repository variables, check CI and live release gates. Use GitHub Actions workflow dispatch, for example:
 
-    gh workflow run publish.yml --repo iMagicKey/nemesis --ref main -f version=0.1.9-beta -f channel=beta -f game_version=1.60.1 -f approved=true
+    gh workflow run publish.yml --repo iMagicKey/nemesis --ref main -f version=0.1.10-beta -f channel=beta -f game_version=1.60.1 -f approved=true
     gh run list --repo iMagicKey/nemesis --workflow publish.yml
 
 This is an example of invocation, not a recommendation to publish the current unverified build. If game-version display name differs, use the exact name from the author API. Only run with authorization; the boolean confirms release readiness, not a substitute for review. Do not retry an uncertain upload until checking the Author Portal. The GitHub connector may not support workflow dispatch, in which case use authenticated gh or the Actions UI.

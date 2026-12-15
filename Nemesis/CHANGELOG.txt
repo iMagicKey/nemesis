@@ -1,3 +1,7 @@
+0.1.10-beta — nearby panel actions menu
+- Open panel actions with the three-dot button or a right-click on its header.
+- Configure, lock or unlock, and hide the panel from the same menu.
+
 0.1.9-beta — panel position and unobstructed nameplates
 - Keep the real nearby panel in the same screen position when switching between demo and live rows, changing scale or reloading.
 - Save the position after dragging in either mode and carry forward older saved placements.

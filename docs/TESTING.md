@@ -101,3 +101,7 @@ In Forever, unlock the nearby panel and move it away from the center. Turn demo 
 The mock covers conversion to screen-relative coordinates, shared demo and live placement, scale changes and rebuilding from SavedVariables. The guide images are recreations with sample data.
 
 In Forever, target stacked friendly and hostile nameplates and try all three marker presets at minimum height. Check the badge is above its own plate and leaves the name and health bar readable. Repeat with EllesmereUI enabled.
+
+## 0.1.10-beta nearby panel actions
+
+Open the panel menu using the three-dot button, then a right-click on the header. Verify Configure opens the panel settings, Lock and Unlock change dragging availability, and Hide follows the current visibility mode. During demo, Hide ends the sample display. Right-click on actual rows should still edit the matching KoS entry.

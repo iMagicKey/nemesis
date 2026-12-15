@@ -186,6 +186,33 @@ local function savePanelPosition(panel)
  restorePanelPosition(panel)
 end
 
+local function setPanelLocked(locked)
+ N.s.locked=locked
+ if N.main and N.main:IsShown() and N.tab=='panel' then N.refreshMain() else N.renderPanel() end
+end
+
+local function hidePanel()
+ if N.demoPanel then
+  setPanelDemo(false)
+  N.refreshMain()
+  return
+ end
+ N.manualVisible=false
+ N.suppressed=true
+ N.previewPanel=nil
+ N.renderPanel()
+end
+
+local function openPanelMenu(owner)
+ if not (MenuUtil and MenuUtil.CreateContextMenu) then N.openMain('panel'); return end
+ MenuUtil.CreateContextMenu(owner,function(_,root)
+  root:CreateButton(L('configurePanel'),function() N.openMain('panel') end)
+  local locked=N.s.locked
+  root:CreateButton(L(locked and 'unlockPanel' or 'lockPanel'),function() setPanelLocked(not locked) end)
+  root:CreateButton(L('panelClose'),hidePanel)
+ end)
+end
+
 function N.buildPanel()
  local f=frame(UIParent,330,100); f:SetFrameStrata('MEDIUM'); f:EnableMouse(true); N.enemyPanel=f
  f.positionAnchor=CreateFrame('Frame',nil,UIParent)
@@ -195,38 +222,16 @@ function N.buildPanel()
  local header=CreateFrame('Frame',nil,f); header:SetPoint('TOPLEFT'); header:SetPoint('TOPRIGHT'); header:SetHeight(38)
  local logo=header:CreateTexture(nil,'ARTWORK'); logo:SetTexture(N.logo); logo:SetSize(26,26); logo:SetPoint('LEFT',8,0)
  f.title=text(header,'NEMESIS',13,{.95,.96,.98}); f.title:SetPoint('LEFT',40,0)
- f.status=text(header,'',10,muted); f.status:SetPoint('RIGHT',-72,0)
- f.lockButton=button(header,'',28,24,function()
-  N.s.locked=not N.s.locked
-  if N.main and N.main:IsShown() and N.tab=='panel' then N.refreshMain() else N.renderPanel() end
-  if GameTooltip:IsOwned(f.lockButton) then tip(f.lockButton,{L(N.s.locked and 'unlockPanel' or 'lockPanel')}) end
- end,nil,'quiet')
- f.lockButton:SetPoint('RIGHT',-33,0)
- f.lockButton:HookScript('OnEnter',function(self) tip(self,{L(N.s.locked and 'unlockPanel' or 'lockPanel')}) end)
- f.lockButton:HookScript('OnLeave',function() GameTooltip:Hide() end)
- local pin=f.lockButton:CreateTexture(nil,'OVERLAY')
- pin:SetPoint('CENTER')
- pin:SetSize(20,20)
- pin:SetTexture('Interface\\AddOns\\Nemesis\\Media\\PanelPin')
- function f.lockButton:updatePin(locked)
-  if self.pinLocked==locked then return end
-  self.pinLocked=locked
-  if locked then pin:SetTexCoord(0,.5,0,1) else pin:SetTexCoord(.5,1,0,1) end
-  pin:SetVertexColor(unpack(locked and {.67,.83,1} or muted))
-  self:setStyle(locked and 'selected' or 'quiet')
+ f.status=text(header,'',10,muted); f.status:SetPoint('RIGHT',-41,0)
+ f.menuButton=button(header,'...',28,24,openPanelMenu)
+ f.menuButton:SetPoint('RIGHT',-5,0)
+ f.menuButton:RegisterForClicks('LeftButtonUp','RightButtonUp')
+ buttonTip(f.menuButton,'panelActions')
+ local function openOnRightClick(self,mouse)
+  if mouse=='RightButton' then openPanelMenu(self) end
  end
- local close=button(header,'X',26,24,function()
-  if N.demoPanel then
-   setPanelDemo(false)
-   N.refreshMain()
-   return
-  end
-  N.manualVisible=false; N.suppressed=true; N.previewPanel=nil; N.renderPanel()
- end,nil,'close')
- close:SetPoint('RIGHT',-4,0)
- close:HookScript('OnEnter',function(self) tip(self,{L('panelClose')}) end)
- close:HookScript('OnLeave',function() GameTooltip:Hide() end)
- f.closeButton=close
+ header:SetScript('OnMouseUp',openOnRightClick)
+ f:SetScript('OnMouseUp',openOnRightClick)
  local stopDrag=drag(f,header,function() savePanelPosition(f) end,function() return N.s.locked end)
  f:SetScript('OnHide',function() stopDrag() end)
  f.rows={}; for i=1,16 do
@@ -304,7 +309,6 @@ function N.renderPanel()
  f:SetScale(N.s.panelScale)
  f:SetAlpha(N.s.panelAlpha)
  f.status:SetText(demo and L('demoBadge') or active..' / '..realCount)
- f.lockButton:updatePin(N.s.locked)
  local per=math.max(1,math.min(16,N.s.maxRows))
  local pages=math.max(1,math.ceil(#rows/per))
  local pageKey=demo and 'demoPage' or 'page'

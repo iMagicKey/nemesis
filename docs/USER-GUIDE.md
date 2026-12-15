@@ -2,7 +2,7 @@
 
 **A personal Kill on Sight list for World of Warcraft: Forever.** Nemesis helps you remember players and guilds you have chosen to track. When one becomes visible to the game in the open world, the addon can mark their nameplate, show their status in a nearby panel and play an alert. You can use it for characters of either faction, with no companion addon required.
 
-The steps below describe the **0.1.9-beta candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Beta channel on CurseForge. The illustrations recreate the current interface with sample data outside the WoW client.
+The steps below describe the **0.1.10-beta candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Beta channel on CurseForge. The illustrations recreate the current interface with sample data outside the WoW client.
 
 ## Install and get started
 
@@ -29,7 +29,7 @@ Left-click the minimap icon to open Nemesis, right-click for quick actions and S
 
 A marker can show the Nemesis icon, a standard skull, a bordered KoS badge, or a bordered icon. The marker sits above the nameplate. The **Visual markers** page shows a fixed preview and lets you change icon size, vertical offset, opacity, pulse and the colors for hostile players, friendly players and guild matches.
 
-The **Enemy panel** can appear automatically, stay visible, or use a manual override. Adjust width, scale, opacity, rows per page, position and sorting. Use the pushpin to lock or unlock panel movement. In panel settings, Show demo data fills the real widget with sample rows at the current size, scale and position. Drag its header in either mode to set the shared position. The position is saved across reloads. Leaving panel settings ends the demo. Hover over the pin to see its next action. By default an entry dims after **2 seconds** without confirmation and disappears from the panel **60 seconds** after last detection. The saved KoS entry stays in your list. A right-click opens its editor. A left-click can attempt to select an accessible unit outside combat. If the game declines the action, select its nameplate directly.
+The **Enemy panel** can appear automatically, stay visible, or use a manual override. Adjust width, scale, opacity, rows per page, position and sorting. Open the three-dot menu or right-click the header to configure, lock or unlock, or hide the panel. In panel settings, Show demo data fills the real widget with sample rows at the current size, scale and position. Drag its header in either mode to set the shared position. The position is saved across reloads. Leaving panel settings ends the demo. Hover over the pin to see its next action. By default an entry dims after **2 seconds** without confirmation and disappears from the panel **60 seconds** after last detection. The saved KoS entry stays in your list. A right-click opens its editor. A left-click can attempt to select an accessible unit outside combat. If the game declines the action, select its nameplate directly.
 
 Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enabled by default. In **Settings → Alerts**, choose a built-in signal available in your client and press **Test** to preview it. You can also adjust the default cooldowns of **5 seconds globally** and **120 seconds per character**. Continuous detection does not repeat the alert.
 
@@ -56,6 +56,6 @@ Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enab
 
 Detection uses visible nameplates, your current target and mouseover in the open world. A selected same-faction player stays active while the game exposes their identity, even with friendly nameplates disabled. It does not expose hidden players or measure actual distance. Target selection requires a deliberate click outside combat and is also blocked while selecting a spell target or holding an item on the cursor. Nemesis keeps its data local and does not automate combat or add players to KoS automatically.
 
-Nemesis has no dependency on EllesmereUI or Details!. The 0.1.9-beta interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
+Nemesis has no dependency on EllesmereUI or Details!. The 0.1.10-beta interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
 
 [Русское руководство и команды](../Nemesis/README_RU.txt)

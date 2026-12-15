@@ -162,9 +162,12 @@ PASS settings keeps and saves the frame size and position
 PASS return to lists preserves the resized and moved window
 PASS transfer uses one text scroll area
 PASS select all highlights existing text without replacing it
-PASS pinned icon prevents dragging
-PASS unpinned icon re-enables dragging
-PASS panel close hides the panel and ends dragging
+PASS ellipsis opens settings, lock and hide actions
+PASS lock from the menu prevents dragging
+PASS right-click opens the same menu with the current unlock action
+PASS panel menu opens dedicated settings
+PASS unlock from the menu re-enables dragging
+PASS hide from the menu hides the panel and ends dragging
 PASS interactive window backgrounds capture mouse input
 PASS sound options use available client constants
 PASS alert uses the selected sound kit
@@ -206,4 +209,4 @@ PASS panel close ends demo and refreshes the toggle
 PASS window close buttons use visible styling
 PASS the live widget reappears at the dragged demo position
 PASS recreating the widget from saved settings restores the same location
-TOTAL 208
+TOTAL 211

@@ -534,15 +534,33 @@ local enemy=N.enemyPanel
 N.s.mode='always'
 N.s.locked=false
 N.renderPanel()
-click(enemy.lockButton)
-local header=enemy.lockButton.parent
-header.scripts.OnDragStart()
-check(N.s.locked and enemy.lockButton.pinLocked and enemy.lockButton.label:GetText()=='' and rawget(enemy,'moving')~=true,'pinned icon prevents dragging')
-click(enemy.lockButton)
-header.scripts.OnDragStart()
-check(not N.s.locked and enemy.moving and not enemy.lockButton.pinLocked,'unpinned icon re-enables dragging')
-click(enemy.closeButton)
-check(not enemy:IsShown() and not enemy.moving,'panel close hides the panel and ends dragging')
+local function panelActions(open)
+ local original=MenuUtil.CreateContextMenu
+ local actions={}
+ MenuUtil.CreateContextMenu=function(_,build)
+  build(nil,{CreateButton=function(_,label,callback) actions[label]=callback end})
+ end
+ open()
+ MenuUtil.CreateContextMenu=original
+ return actions
+end
+local header=enemy.menuButton.parent
+do
+ local actions=panelActions(function() click(enemy.menuButton) end)
+ check(actions[N.L('configurePanel')] and actions[N.L('lockPanel')] and actions[N.L('panelClose')],'ellipsis opens settings, lock and hide actions')
+ actions[N.L('lockPanel')]()
+ header.scripts.OnDragStart()
+ check(N.s.locked and rawget(enemy,'moving')~=true,'lock from the menu prevents dragging')
+ actions=panelActions(function() header.scripts.OnMouseUp(header,'RightButton') end)
+ check(actions[N.L('unlockPanel')] and not actions[N.L('lockPanel')],'right-click opens the same menu with the current unlock action')
+ actions[N.L('configurePanel')]()
+ check(N.tab=='panel' and N.main:IsShown(),'panel menu opens dedicated settings')
+ actions[N.L('unlockPanel')]()
+ header.scripts.OnDragStart()
+ check(not N.s.locked and enemy.moving,'unlock from the menu re-enables dragging')
+ actions[N.L('panelClose')]()
+ check(not enemy:IsShown() and not enemy.moving,'hide from the menu hides the panel and ends dragging')
+end
 check(work.mouseEnabled and settings.mouseEnabled and enemy.mouseEnabled,'interactive window backgrounds capture mouse input')
 
 SOUNDKIT={IG_MAINMENU_OPTION_CHECKBOX_ON=856,IG_CHARACTER_INFO_TAB=841}
@@ -662,7 +680,7 @@ do
  check(target.attrs.type==nil and sounds==soundCount and #chat==chatCount and #N.p.history==historyCount and #N.p.battles==battleCount,'demo never targets, alerts or records sample rows')
  click(panel.next)
  check(N.demoPage==2 and N.page==originalPage,'demo pagination preserves the live page')
- local header=panel.closeButton.parent
+ local header=panel.menuButton.parent
  N.s.locked=false
  header.scripts.OnDragStart()
  left,top=250,500
@@ -679,7 +697,8 @@ do
  check(not N.demoPanel and not panel:IsShown(),'leaving settings restores normal panel visibility')
  N.openMain('panel')
  click(shownButton(N.main.scroll,N.L('showPanelDemo')))
- click(panel.closeButton)
+ local actions=panelActions(function() click(panel.menuButton) end)
+ actions[N.L('panelClose')]()
  check(not N.demoPanel and not panel:IsShown() and shownButton(N.main.scroll,N.L('showPanelDemo')),'panel close ends demo and refreshes the toggle')
  check(N.main.closeButton.style=='close' and N.editor.closeButton.style=='close','window close buttons use visible styling')
  N.manualVisible=true
