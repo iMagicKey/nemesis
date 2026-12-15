@@ -14,6 +14,7 @@ function UnitClass() return 'Mage','MAGE' end; function UnitLevel() return 60 en
 local sounds=0; function PlaySound() sounds=sounds+1;return true end
 local F={}; F.__index=function(self,k) return F[k] or function() end end
 function F:SetScript(k,v) self.scripts[k]=v end; function F:HookScript(k,v) self.scripts[k..'Hook']=v end
+function F:SetScale(value) self.scale=value end
 function F:SetTexture(path) self.texturePath=path end
 function F:CreateTexture() return CreateFrame('Texture',nil,self) end; function F:CreateFontString() return CreateFrame('FontString',nil,self) end
 function F:SetShown(v) if v then self:Show() else self:Hide() end end
@@ -160,7 +161,7 @@ local exported=N.exportData(); check(exported:match('^NEMESIS1'),'export'); chec
 for _,tab in ipairs({'overview','players','guilds','history','battles','visual','panel','alerts','general','transfer'}) do N.openMain(tab); check(N.main:IsShown(),'UI tab '..tab) end
 N.edit('players','darkblade'); check(N.editor:IsShown(),'editor opens'); N.s.scope='character'; N.switchProfile(); check(N.p.players.darkblade==nil,'separate character profile'); N.s.scope='account'; N.switchProfile(); check(N.p.players.darkblade~=nil,'account restored')
 N.edit('players'); local editor=N.editor; editor.nameInput:SetText('Manualtest Surname'); editor.saveButton.scripts.OnClick(editor.saveButton); check(N.p.players['manualtest surname']~=nil,'manual editor save'); check(not editor:IsShown(),'editor closes on successful save'); check(editor.nameInput:GetText()=='Manualtest Surname','manual name preserved')
-N.openMain('visual'); check(N.main.markerPreview:IsShown(),'fixed marker preview visible'); N.openMain('panel'); check(N.main.panelPreview:IsShown(),'panel live preview visible')
+N.openMain('visual'); check(N.main.markerPreview:IsShown(),'fixed marker preview visible'); N.openMain('panel'); check(not N.main.markerPreview:IsShown(),'panel settings do not show the embedded preview')
 C_DeathRecap={GetRecapEvents=function() return {{sourceGUID='Player-2',sourceName='Attacker',destGUID='Player-1',event='SPELL_DAMAGE',amount=10,timestamp=10},{sourceGUID='Creature-1',sourceName='Mob',destGUID='Player-1',event='SWING_DAMAGE',amount=10},{sourceGUID=secret,sourceName='Hidden',destGUID='Player-1',event='SPELL_DAMAGE',amount=10}} end}; N.readBattles(true); check(#N.p.battles==1 and N.p.battles[1].name=='Attacker' and N.p.battles[1].verified,'death recap only accessible player'); N.readBattles(true); check(#N.p.battles==1,'no duplicate recap rows'); combat=true; N.readBattles(true); combat=false
 plate('nameplate4',{name='Manualtest',realm='Surname'}); check(N.seen['manualtest surname']~=nil,'Forever surname matches manual full name'); plate('nameplate5',{name='Manualtest',realm='Other'}); check(N.seen['manualtest other']==nil,'different surname not matched'); check(N.playerKey('Manualtest-Surname')==N.playerKey('Manualtest Surname'),'legacy hyphen normalized')
 
@@ -344,7 +345,7 @@ check(shownText(work.scroll,'Journal 14') and shownText(work.fixed,N.L('historyS
 
 N.p.battles={{name='Meter Candidate',stamp=time(),verified=false}}
 N.openMain('battles')
-check(shownButton(work.fixed,N.L('battleRefresh')) and shownButton(work.fixed,N.L('addCharacter')) and not shownButton(work.scroll,N.L('battleRefresh')),'recent fights controls stay above the records')
+check(shownButton(work.fixed,N.L('battleRefresh')) and not shownButton(work.fixed,N.L('addCharacter')) and not shownButton(work.scroll,N.L('battleRefresh')),'recent fights controls stay above the records')
 check(shownText(work.scroll,'Meter Candidate') and shownText(work.scroll,N.L('battleCandidate')..' / '..date('%d.%m %H:%M',time())),'recent fights identify a candidate with its timestamp')
 
 do
@@ -368,21 +369,25 @@ do
  check(shownSearch(work.fixed):GetText()=='' and not shownText(work.scroll,N.L('noSearchResults')),'undo reveals a restored record hidden by the filter')
 
  N.openMain('history')
- local show=StaticPopup_Show
- local pending
- StaticPopup_Show=function(which,_,_,data) pending={dialog=StaticPopupDialogs[which],data=data} end
+ local dialog=N.journalDialog
+ click(shownButton(work.fixed,N.L('clearEncounters')))
+ check(dialog:IsShown() and dialog.heading:GetText()==N.L('history') and #N.p.history==14,'encounter clear opens a named confirmation without deleting')
+ click(dialog.cancel)
+ check(not dialog:IsShown() and #N.p.history==14,'cancel preserves encounter entries')
+ click(shownButton(work.fixed,N.L('clearEncounters')))
+ NemesisEscapeWindow:Hide()
+ check(not dialog:IsShown() and work:IsShown() and #N.p.history==14,'Escape dismisses only confirmation without deleting')
  click(shownButton(work.fixed,N.L('clearEncounters')))
  local account=N.p
  N.s.scope='character'
  N.switchProfile()
  N.p.history={{name='Character Encounter'}}
- pending.dialog.OnAccept(nil,pending.data)
+ click(dialog.confirm)
  check(#N.p.history==1 and #account.history==14,'clear confirmation cannot affect a different profile')
  N.s.scope='account'
  N.switchProfile()
  click(shownButton(work.fixed,N.L('clearEncounters')))
- pending.dialog.OnAccept(nil,pending.data)
- StaticPopup_Show=show
+ click(dialog.confirm)
  check(#N.p.history==0 and shownText(work.scroll,N.L('emptyEncounters'))
   and rawget(shownButton(work.fixed,N.L('clearEncounters')),'enabled')==false,'clearing encounters resets pagination and disables the empty clear action')
 
@@ -396,6 +401,16 @@ do
  check(shownText(work.fixed,N.L('battleRecordingOff')) and rawget(shownButton(work.fixed,N.L('battleRefresh')),'enabled')==false,
   'disabled fight recording explains why refresh is unavailable')
  N.s.battleHistory=true
+ N.refreshMain()
+ click(shownButton(work.fixed,N.L('clearFightLog')))
+ check(dialog:IsShown() and dialog.heading:GetText()==N.L('battles') and #N.p.battles==1,'recent fights asks before clearing its own log')
+ click(dialog.cancel)
+ check(#N.p.battles==1,'cancel preserves fight entries')
+ local retained=N.copy(N.p.battles)
+ click(shownButton(work.fixed,N.L('clearFightLog')))
+ click(dialog.confirm)
+ check(#N.p.battles==0 and not dialog:IsShown(),'confirm clears recent fights')
+ N.p.battles=retained
  N.refreshMain()
  local addKos=shownButton(work.scroll,N.L('addKos'))
  click(addKos)
@@ -442,14 +457,17 @@ do
  units.target={name='Selected',realm='Player',guid='Player-901',guild='Selected Guild'}
  ev('PLAYER_TARGET_CHANGED')
  check(add:IsEnabled(),'selected-player action updates on target change')
+ local summary=work.kosTarget.status:GetText()
+ check(summary:find('Selected Player',1,true) and summary:find('Selected Guild',1,true),'character tab names the selected player and guild')
  click(add)
  check(N.p.players['selected player'] and not shownButton(work.fixed,N.L('addSelectedPlayer')):IsEnabled(),'selected player is added and duplicate action disabled')
  N.openMain('guilds')
+ check(work.kosTarget.status:GetText()==summary,'guild tab shows the same player and guild summary')
  click(shownButton(work.fixed,N.L('addSelectedGuild')))
  check(N.p.guilds['selected guild'],'selected guild is added on the guild tab')
  units.target={name='Guildless',guid='Player-902'}
  ev('PLAYER_TARGET_CHANGED')
- check(not shownButton(work.fixed,N.L('addSelectedGuild')):IsEnabled() and shownText(work.fixed,N.L('noGuild')),'guild action explains why a guildless target is unavailable')
+ check(not shownButton(work.fixed,N.L('addSelectedGuild')):IsEnabled() and work.kosTarget.status:GetText():find(N.L('noGuild'),1,true),'guild action explains why a guildless target is unavailable')
  units.target=nil
  N.openMain('battles')
 end
@@ -601,6 +619,35 @@ do
  check(N.p==scoped and N.s.scope=='character' and N.s.sound==N.defaults.sound,'reset restores settings and keeps the selected profile')
  N.s.scope='account'
  N.switchProfile()
+end
+
+do
+ local oldMode,oldScale,oldRows=N.s.mode,N.s.panelScale,N.s.maxRows
+ local panel=N.enemyPanel
+ N.s.mode='always'
+ N.manualVisible=false
+ N.s.panelScale=1.6
+ N.s.maxRows=3
+ local historyCount,battleCount,soundCount,chatCount=#N.p.history,#N.p.battles,sounds,#chat
+ local originalPage=N.page
+ N.openMain('panel')
+ check(not panel:IsShown(),'panel demo is opt-in')
+ click(shownButton(N.main.scroll,N.L('showPanelDemo')))
+ check(panel:IsShown() and panel.scale==1.6 and panel.status:GetText()==N.L('demoBadge'),'demo uses the real panel at the configured maximum scale')
+ check(panel.rows[1].demo and not rawget(panel.rows[1],'entry') and not panel.rows[1].editButton:IsEnabled(),'demo rows have no live target or edit action')
+ local target=panel.rows[1].target
+ target.scripts.PreClick(target,'LeftButton')
+ check(target.attrs.type==nil and sounds==soundCount and #chat==chatCount and #N.p.history==historyCount and #N.p.battles==battleCount,'demo never targets, alerts or records sample rows')
+ click(panel.next)
+ check(N.demoPage==2 and N.page==originalPage,'demo pagination preserves the live page')
+ N.openMain('general')
+ check(not N.demoPanel and not panel:IsShown(),'leaving settings restores normal panel visibility')
+ N.openMain('panel')
+ click(shownButton(N.main.scroll,N.L('showPanelDemo')))
+ click(panel.closeButton)
+ check(not N.demoPanel and not panel:IsShown() and shownButton(N.main.scroll,N.L('showPanelDemo')),'panel close ends demo and refreshes the toggle')
+ check(N.main.closeButton.style=='close' and N.editor.closeButton.style=='close','window close buttons use visible styling')
+ N.s.mode,N.s.panelScale,N.s.maxRows=oldMode,oldScale,oldRows
 end
 
 print('TOTAL '..checks)

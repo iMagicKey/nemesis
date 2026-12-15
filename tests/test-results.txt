@@ -73,7 +73,7 @@ PASS manual editor save
 PASS editor closes on successful save
 PASS manual name preserved
 PASS fixed marker preview visible
-PASS panel live preview visible
+PASS panel settings do not show the embedded preview
 PASS death recap only accessible player
 PASS no duplicate recap rows
 PASS Forever surname matches manual full name
@@ -123,10 +123,16 @@ PASS KoS search matches punctuation and Cyrillic in long notes
 PASS clear search restores the first unfiltered page
 PASS KoS removal offers a named undo
 PASS undo reveals a restored record hidden by the filter
+PASS encounter clear opens a named confirmation without deleting
+PASS cancel preserves encounter entries
+PASS Escape dismisses only confirmation without deleting
 PASS clear confirmation cannot affect a different profile
 PASS clearing encounters resets pagination and disables the empty clear action
 PASS manual fight refresh explains the combat restriction
 PASS disabled fight recording explains why refresh is unavailable
+PASS recent fights asks before clearing its own log
+PASS cancel preserves fight entries
+PASS confirm clears recent fights
 PASS saving a fight candidate stays in the log and labels the next action as edit
 PASS recap records the latest available hit without a persisted GUID
 PASS refreshing the same multi-hit recap is idempotent
@@ -136,7 +142,9 @@ PASS deferred fight collection expires after switching away and back
 PASS Overview keeps the panel toggle and removes add controls
 PASS selected-player action is disabled without a target
 PASS selected-player action updates on target change
+PASS character tab names the selected player and guild
 PASS selected player is added and duplicate action disabled
+PASS guild tab shows the same player and guild summary
 PASS selected guild is added on the guild tab
 PASS guild action explains why a guildless target is unavailable
 PASS settings open in the same window
@@ -183,4 +191,12 @@ PASS slash shortcut closes the editor before the workspace
 PASS import reports duplicates and preserves existing notes
 PASS malformed import does not create partial records
 PASS reset restores settings and keeps the selected profile
-TOTAL 185
+PASS panel demo is opt-in
+PASS demo uses the real panel at the configured maximum scale
+PASS demo rows have no live target or edit action
+PASS demo never targets, alerts or records sample rows
+PASS demo pagination preserves the live page
+PASS leaving settings restores normal panel visibility
+PASS panel close ends demo and refreshes the toggle
+PASS window close buttons use visible styling
+TOTAL 201

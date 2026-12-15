@@ -1,5 +1,5 @@
 NEMESIS — Personal PvP Assistant
-Версия 0.1.7-beta | World of Warcraft: Forever 1.60.1 | Interface 16001
+Версия 0.1.8-beta | World of Warcraft: Forever 1.60.1 | Interface 16001
 
 УСТАНОВКА
 1. Полностью закройте игру. Распакуйте ZIP в папку Interface/AddOns клиента Forever

@@ -85,3 +85,11 @@ Client layout and rendering still require a live Forever check.
 ## 0.1.7-beta selector and encounter symbols
 
 In both UI languages, open a KoS entry editor and the language and sound settings. Each dropdown should show its label and a chevron and still allow changing its value. In Encounters, add then remove a player and a guild. The sword and shield buttons should show `+` to add and `-` to remove. The layout and glyphs still need a check in Forever.
+
+## 0.1.8-beta UI follow-up
+
+- Check visible bordered close controls in the work window, editor, panel and journal confirmation.
+- Switch between KoS Characters and Guilds with a selected player and verify the same name and guild are visible. Try missing target and missing guild.
+- Open both journals. Confirm the clear dialog names the correct journal and Cancel, Escape and close preserve entries. Confirm only the selected journal clears.
+- In panel settings, show demo data at scale 1.6 and adjust width, opacity, sort and position. Demo uses the same widget as live detection and exits on switching tabs or closing settings. Check demo rows cannot target or open an editor.
+- The Lua mock exercises callbacks and configured scale. Window layering, clipping and click hit areas require a live WoW Forever check.

@@ -1,3 +1,9 @@
+0.1.8-beta — panel demo and journal confirmation
+- Use raised, bordered close buttons and show the selected character and guild on both KoS tabs.
+- Remove manual add from Recent fights, keeping actions on fight records.
+- Require a named confirmation before clearing either journal.
+- Show sample rows on the real nearby panel at the configured scale and position. Demo rows cannot select targets or create entries.
+
 0.1.7-beta — interface glyph fixes
 - Draw selector chevrons as a separate texture in the editor and Settings.
 - Use a plain hyphen for removal on the encounter sword and shield buttons.

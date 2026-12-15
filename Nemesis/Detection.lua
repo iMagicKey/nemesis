@@ -123,9 +123,13 @@ function N.scan()
   if N.tab=='history' and N.refreshMain then N.refreshMain() end
  end
 end
-function N.rows()
- local rows={}; for _,e in pairs(N.seen) do rows[#rows+1]=e end
+function N.sortRows(rows)
  table.sort(rows,function(a,b) if a.active~=b.active then return a.active end; if N.s.sort=='priority' and (a.record.priority or 2)~=(b.record.priority or 2) then return (a.record.priority or 2)>(b.record.priority or 2) end; if N.s.sort=='recent' and a.last~=b.last then return a.last>b.last end; return a.id.full<b.id.full end); return rows
+end
+function N.rows()
+ local rows={}
+ for _,e in pairs(N.seen) do rows[#rows+1]=e end
+ return N.sortRows(rows)
 end
 function N.validTarget(e)
  if not e or not e.active or not e.guid or N.combat() or not N.openWorld() then return nil end

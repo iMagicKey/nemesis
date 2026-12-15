@@ -2,7 +2,7 @@
 
 **A personal Kill on Sight list for World of Warcraft: Forever.** Nemesis helps you remember players and guilds you have chosen to track. When one becomes visible to the game in the open world, the addon can mark their nameplate, show their status in a nearby panel and play an alert. You can use it for characters of either faction, with no companion addon required.
 
-The steps below describe the **0.1.7-beta candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Beta channel on CurseForge. The annotated views use sample data and show the earlier interface, before the workspace and settings were split.
+The steps below describe the **0.1.8-beta candidate** for **WoW Forever 1.60.1** (Interface 16001). The test build uses the Beta channel on CurseForge. The annotated views use sample data and show the earlier interface, before the workspace and settings were split.
 
 ## Install and get started
 
@@ -29,7 +29,7 @@ Left-click the minimap icon to open Nemesis, right-click for quick actions and S
 
 A marker can show the Nemesis icon, a standard skull, a border, or an icon and border together. The **Visual markers** page shows a fixed preview and lets you change icon size, vertical offset, opacity, pulse and the colors for hostile players, friendly players and guild matches.
 
-The **Enemy panel** can appear automatically, stay visible, or use a manual override. Adjust width, scale, opacity, rows per page, position and sorting. Use the pushpin to lock or unlock panel movement. Hover over the pin to see its next action. By default an entry dims after **2 seconds** without confirmation and disappears from the panel **60 seconds** after last detection. The saved KoS entry stays in your list. A right-click opens its editor. A left-click can attempt to select an accessible unit outside combat. If the game declines the action, select its nameplate directly.
+The **Enemy panel** can appear automatically, stay visible, or use a manual override. Adjust width, scale, opacity, rows per page, position and sorting. Use the pushpin to lock or unlock panel movement. In panel settings, Show demo data fills the real widget with sample rows at the current size, scale and position. Leaving panel settings ends the demo. Hover over the pin to see its next action. By default an entry dims after **2 seconds** without confirmation and disappears from the panel **60 seconds** after last detection. The saved KoS entry stays in your list. A right-click opens its editor. A left-click can attempt to select an accessible unit outside combat. If the game declines the action, select its nameplate directly.
 
 Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enabled by default. In **Settings → Alerts**, choose a built-in signal available in your client and press **Test** to preview it. You can also adjust the default cooldowns of **5 seconds globally** and **120 seconds per character**. Continuous detection does not repeat the alert.
 
@@ -38,7 +38,7 @@ Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enab
 ![Recreated interface preview of recent fights and alert settings](media/fights-alerts-preview.png)
 
 - **Encounter log** records sightings with a timestamp and zone and keeps a configurable history. Each row shows the character and any guild recorded at the time. The sword manages that character, and the shield manages their guild. A plus adds the entry and a minus removes it while preserving the encounter. Configure recording and retention under **Settings → Journals**.
-- **Recent fights** is experimental. It can show accessible incoming-damage entries from death recap or the game's damage meter. A meter name is a candidate. Check the name before using **Add to KoS** to open the editor. When WoW exposes no data, you can still enter the name manually.
+- **Recent fights** is experimental. It can show accessible incoming-damage entries from death recap or the game's damage meter. A meter name is a candidate. Check the name before using **Add to KoS** to open the editor. To enter a name manually, open KoS → Characters.
 - **General settings** offers an account-wide or character-specific database and automatic, English or Russian UI language. Profiles stay separate. **Import / export** shares selected list fields in `NEMESIS1` text format. Use **Select all**, then Ctrl+C to copy. The import result reports how many entries were added or skipped. Imports add entries without replacing existing ones. Use the SavedVariables backup for a full copy.
 
 ## Commands at a glance
@@ -56,6 +56,6 @@ Alerts include **sound**, **banner**, **chat** and **edge flash**. Sound is enab
 
 Detection uses visible nameplates, your current target and mouseover in the open world. A selected same-faction player stays active while the game exposes their identity, even with friendly nameplates disabled. It does not expose hidden players or measure actual distance. Target selection requires a deliberate click outside combat and is also blocked while selecting a spell target or holding an item on the cursor. Nemesis keeps its data local and does not automate combat or add players to KoS automatically.
 
-Nemesis has no dependency on EllesmereUI or Details!. The 0.1.7-beta interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
+Nemesis has no dependency on EllesmereUI or Details!. The 0.1.8-beta interface and compatibility with those addons still need [in-game testing](TESTING.md). To report an issue, include the exact client build, enabled addons, reproduction steps and `/kos debug` output. Please leave your private KoS list out of the report. [GitHub Issues](https://github.com/iMagicKey/nemesis/issues)
 
 [Русское руководство и команды](../Nemesis/README_RU.txt)
