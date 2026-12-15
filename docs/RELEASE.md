@@ -35,6 +35,9 @@ On 2026-12-14 the owner asked to receive new Nemesis versions through CurseForge
 | 2026-12-15 | 0.1.7-beta | Beta | [`cb764f1`](https://github.com/iMagicKey/nemesis/commit/cb764f17e86243383c7b3de6a6930c8a24251d9e) | [10324401](https://authors.curseforge.com/#/projects/1872209/files/10324401) | Upload accepted by CurseForge. Moderation unconfirmed. |
 | 2026-12-15 | 0.1.8-beta | Beta | [`9ab94a9`](https://github.com/iMagicKey/nemesis/commit/9ab94a9635865a876ebfaa0f905c18ddd0381856) | [10325160](https://authors.curseforge.com/#/projects/1872209/files/10325160) | Upload accepted by CurseForge. Moderation unconfirmed. |
 | 2026-12-15 | 0.1.9-beta | Beta | [`d09075b`](https://github.com/iMagicKey/nemesis/commit/d09075b5fb5f9c6f7ab9ded134bec50393076a2e) | [10325786](https://authors.curseforge.com/#/projects/1872209/files/10325786) | Upload accepted by CurseForge. Moderation unconfirmed. |
+| 2026-12-15 | 0.1.10-beta | Beta | [`c65f58e`](https://github.com/iMagicKey/nemesis/commit/c65f58e6a2810e2f665cde458c54ca4e2cd3aba9) | [10325809](https://authors.curseforge.com/#/projects/1872209/files/10325809) | Upload accepted by CurseForge. Moderation unconfirmed. |
+
+The [0.1.10-beta publish run](https://github.com/iMagicKey/nemesis/actions/runs/49549988844) passed 211 Lua mock checks and uploaded the Forever 1.60.1 panel context menu.
 
 The [0.1.9-beta publish run](https://github.com/iMagicKey/nemesis/actions/runs/49549441791) passed 208 Lua mock checks and uploaded the Forever 1.60.1 panel and marker fixes. The [user guide](USER-GUIDE.md) shows the updated interface recreations.
 
