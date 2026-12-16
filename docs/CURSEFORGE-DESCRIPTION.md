@@ -4,15 +4,23 @@ Nemesis is a personal Kill on Sight (KoS) watchlist for open-world PvP in **Worl
 
 Open **KoS → Characters** or **KoS → Guilds** to add the selected player or their guild, or enter a name manually. Both tabs show the current target and guild. Add notes and priorities, customize each entry’s marker and alerts, and undo the most recent removal. Player entries take precedence over guild matches.
 
+![KoS list and entry editor recreated with sample data](https://raw.githubusercontent.com/iMagicKey/nemesis/main/docs/media/kos-editor-preview.png)
+
 ## Customize markers, panel and alerts
 
 - Choose a Nemesis icon, skull, bordered KoS badge or bordered icon. Markers appear above the nameplate. Adjust their size, height, opacity and colors in Visual markers.
 - Open the nearby panel menu with **...** or by right-clicking its header. Configure, lock, unlock or hide the panel. In panel settings, **Show demo data** fills the real widget with sample rows so you can adjust its scale, width, opacity and position. The panel shares its saved position between demo and live use.
 - Choose sound, banner, chat or edge flash. Set global and per-player cooldowns to limit repeated alerts.
 
+![Nearby panel settings and live demo recreated with sample data](https://raw.githubusercontent.com/iMagicKey/nemesis/main/docs/media/detection-preview.png)
+
 ## Review encounters and recent fights
 
 The Encounter log records the player, available guild, time and zone. The sword and shield buttons manage player and guild KoS entries directly from the log. Recent fights shows incoming damage when the game exposes death recap or damage meter data. Verify names from the damage meter before adding a player to KoS. Confirm before clearing either journal.
+
+![Recent fights and notification controls recreated with sample data](https://raw.githubusercontent.com/iMagicKey/nemesis/main/docs/media/fights-alerts-preview.png)
+
+These illustrations recreate the interface with sample data outside the WoW client.
 
 ## Install and update
 
