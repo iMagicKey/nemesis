@@ -29,10 +29,29 @@ def version():
     return match[1]
 
 
+def check_release_texts(current):
+    versioned_lines = {
+        "README.md": r"^Personal,.*Current Beta: \*\*([^*]+)\*\*",
+        "docs/USER-GUIDE.md": r"^The steps below describe the \*\*(\S+) candidate\*\*",
+        "Nemesis/README_RU.txt": r"^Версия (\S+)",
+        "Nemesis/TEST_RESULTS.txt": r"^Nemesis (\S+)",
+        "Nemesis/CHANGELOG.txt": r"\A(\S+) — .+\n- \S",
+    }
+    for path, pattern in versioned_lines.items():
+        match = re.search(pattern, (ROOT / path).read_text(encoding="utf-8"), re.M)
+        if not match or match[1] != current:
+            raise ValueError(f"Update {path} for {current}")
+
+    description = (ROOT / "docs/CURSEFORGE-DESCRIPTION.md").read_text(encoding="utf-8")
+    if re.search(r"\b\d+\.\d+\.\d+-(?:alpha|beta)\b", description):
+        raise ValueError("Link to Files for the current version in the CurseForge Description")
+
+
 def build(expected=None):
     v = version()
     if expected is not None and expected != v:
         raise ValueError(f"Expected {expected}, source is {v}")
+    check_release_texts(v)
     files = []
     for path in sorted(ADDON.rglob("*")):
         rel = path.relative_to(ADDON)

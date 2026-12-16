@@ -8,7 +8,7 @@ Use only supported Blizzard Lua/Frame API. Check access before indexing, compari
 ## Workflow
 1. Inspect latest source and open issues. Reproduce problems in tests, then implement the smallest reliable changes.
 2. Run Lua syntax checks and the mock suite from Nemesis/ (lua5.4 ../tests/mock.lua or python3 ../tests/run_lua.py ../tests/mock.lua). Keep tests and docs current.
-3. Bump version consistently in TOC and code, update changelog and test evidence. Check ZIP has exactly one top-level Nemesis directory, no user data, tokens, test scripts or executable tools.
+3. For every update, review the live CurseForge Description, repository listing copy, README, English and Russian guides, UI strings and image captions. Bump the version consistently and add a user-facing entry in Nemesis/CHANGELOG.txt for every release. Verify the changelog and project description after publishing. Check ZIP has exactly one top-level Nemesis directory, no user data, tokens, test scripts or executable tools.
 4. Commit/PR to GitHub. Ordinary pushes are build-only. Follow docs/RELEASE.md for publishing; no release with failing tests or unverified critical regression. Never put tokens in commits, logs or chat. Do not claim upload succeeded without returned file ID.
 5. Ask owner for live test results if needed; publish new versions on CurseForge in the Beta channel and record client checks separately. Use existing issue tracker and update docs/TESTING.md when confirmed.
 

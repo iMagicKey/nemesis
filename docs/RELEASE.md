@@ -9,7 +9,8 @@
 ## Automated release procedure
 - Check CI, docs/TESTING.md and the owner's current release authorization. Use Actions → Publish CurseForge → Run workflow on main with the approved version, channel and game version, or add a release request on main as described below. Each approved release uses one of these routes.
 - To request a release from GitHub without the Actions UI, push a single commit that only adds `.github/curseforge-releases/<version>.json`. Use the version already present in the TOC and Core, with JSON such as `{"approved": true, "channel": "beta", "game_version": "1.60.1"}`. Keep old requests in Git and check the Author Portal before any manual retry. Changing an existing request or bundling it with source edits fails validation. Ordinary pushes and PRs run CI/build only.
-- Check artifact, version matches TOC and source, top-level Nemesis folder, exact game version, changelog, no secrets or SavedVariables.
+- Review the live CurseForge Description against [the repository copy](CURSEFORGE-DESCRIPTION.md), and review README, both user guides, UI strings, image captions, release notes and the test report. Update the versioned `Nemesis/CHANGELOG.txt` with a summary of what users will see. Verify the published file and its changelog after upload.
+- Check the installation ZIP for the exact game version and the top-level Nemesis directory. Packaging verifies the current version in TOC, Core, README, both user guides, test results and the first changelog entry.
 - Workflow uses the official author Upload API: multipart metadata JSON + file, X-Api-Token, POST https://wow.curseforge.com/api/projects/{projectId}/upload-file. On success save returned file ID and verify in Author Portal. Upload success is not moderation approval. Do not automatically retry uncertain POSTs: inspect portal first to avoid duplicate releases.
 - Record file ID, channel, commit, version, date and moderation status in release notes. Owner can use CurseForge App to update after approval.
 - If workflow cannot be installed or invoked by agent's GitHub permissions, owner can add/run it via GitHub UI; never bypass permission checks. Manual ZIP upload is a fallback.
@@ -59,11 +60,11 @@ The [publish run](https://github.com/iMagicKey/nemesis/actions/runs/49115058177)
 
 The Author Portal lists GitHub as the project source. GitHub Actions handles packaging and upload. The project is listed on the CurseForge website.
 
-The [public Files page with alpha enabled](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/files/all?page=1&pageSize=20&showAlphaFiles=show) lists 0.1.2-alpha for manual download. CurseForge App requires an approved Beta or Release for a new project to sync.
+Use the [public Files page](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant/files) to verify the current downloadable Beta.
 
 ## Listing and media
 
-The [public CurseForge listing](https://www.curseforge.com/wow/addons/nemesis-personal-pvp-assistant) includes the installation steps, feature descriptions, links to the English and Russian guides, and three labelled recreations of the 0.1.2-alpha interface. The same three images are saved in the [CurseForge Media gallery](https://authors.curseforge.com/#/projects/1872209/media) with titles and captions that identify them as interface previews. Source PNGs are maintained alongside the [user guide](USER-GUIDE.md).
+Maintain the public CurseForge Description from [CURSEFORGE-DESCRIPTION.md](CURSEFORGE-DESCRIPTION.md). Link to Files and the changelog for version-specific information. The English and Russian guides use the current illustrations from GitHub. Review captions and images in the [CurseForge Media gallery](https://authors.curseforge.com/#/projects/1872209/media) separately.
 
 During the next live Forever session, capture the Characters list and entry editor, the marker settings with a visible open-world nameplate and nearby panel, and Recent fights with permitted sample data. Use a test profile or mask player names, private notes and chat before adding the captures to the CurseForge gallery. Record the client build and enabled addons in [TESTING.md](TESTING.md).
 

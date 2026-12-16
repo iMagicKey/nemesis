@@ -1,6 +1,7 @@
 0.1.10-beta — nearby panel actions menu
 - Open panel actions with the three-dot button or a right-click on its header.
-- Configure, lock or unlock, and hide the panel from the same menu.
+- Open panel settings, lock or unlock dragging, and hide the panel from this menu.
+- Right-click a player row to edit the corresponding KoS entry.
 
 0.1.9-beta — panel position and unobstructed nameplates
 - Keep the real nearby panel in the same screen position when switching between demo and live rows, changing scale or reloading.
